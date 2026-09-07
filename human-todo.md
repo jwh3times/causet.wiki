@@ -1,0 +1,36 @@
+# Human TODO
+
+Required human actions have public issues and step-by-step procedures here,
+with planning on the [private project board](https://github.com/users/jwh3times/projects/7).
+The issue is the record of ownership, status, decisions, and evidence. These
+instructions do not activate parked work or close a follow-up when implementation
+merges. Agent preparation can continue while the human action is pending.
+
+| Issue | Procedure | When needed |
+| --- | --- | --- |
+| [#14](https://github.com/jwh3times/vcs-lab/issues/14) | [Run the OneDrive path probe](Human-action-14) | Before OneDrive qualification and the related native-program decision |
+| [#18](https://github.com/jwh3times/vcs-lab/issues/18) | [Resolve the native-program decision](Human-action-18) | Before changing the native-program decision or gates |
+| [#19](https://github.com/jwh3times/vcs-lab/issues/19) | [Decide and pilot the real branch-and-land workflow](Human-action-19) | Before claiming real branch-and-land adoption evidence |
+| [#22](https://github.com/jwh3times/vcs-lab/issues/22) | [Record the identified Windows benchmark baseline](Human-action-22) | Before Windows latency qualification |
+| [#27](https://github.com/jwh3times/vcs-lab/issues/27) | [Evaluate causal-rebase usability before expanding ranges](Human-action-27) | Before expanding linear rebase; work remains parked |
+| [#41](https://github.com/jwh3times/vcs-lab/issues/41) | [Supply and review Gate B user evidence](Human-action-41) | Before treating Gate B as satisfied |
+| [#42](https://github.com/jwh3times/vcs-lab/issues/42) | [Establish representative host evidence and ratify budgets](Human-action-42) | Before ratifying representative performance budgets |
+
+Each procedure identifies the owner role, prerequisites, numbered execution
+steps, verification, failure handling, and completion evidence. Replace example
+host labels with the stable label assigned to the actual machine. A latency skip
+or deterministic-only pass does not qualify host latency.
+
+After the human action is performed, attach suitable evidence or the decision to
+the issue, remove `human-action-required` when that dependency is satisfied,
+and update the board. Retain the procedure and issue link for future reference.
+The [live human-action issue filter](https://github.com/jwh3times/vcs-lab/issues?q=is%3Aopen%20label%3Ahuman-action-required)
+is the current list; this page provides the execution instructions.
+
+Sensitive vulnerability details and restricted procedures belong in a **draft
+repository security advisory**, with access-appropriate private board tracking,
+until public disclosure is authorized. Do not put credentials or private
+repository contents in public issue comments or wiki pages.
+
+See the [agent follow-up policy](https://github.com/jwh3times/vcs-lab/blob/main/docs/human-followups.md)
+and [benchmark host guide](Benchmark-host-baselines).

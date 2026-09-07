@@ -2,6 +2,7 @@
 
 ## Usage guides
 
+- [Human TODO](human-todo): required human actions, canonical issues, and step-by-step procedures.
 - [Benchmark host baselines](Benchmark-host-baselines): machine labels, recording, skipped latency, and release qualification.
 
 ## Repository reviews

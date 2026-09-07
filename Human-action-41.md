@@ -1,0 +1,24 @@
+# Supply and review Gate B user evidence
+
+Canonical work item: [#41](https://github.com/jwh3times/vcs-lab/issues/41).
+
+When required: Before treating Gate B as satisfied. The issue carries current status, decisions, and completion evidence.
+
+Owner role: Maintainer and participating users.
+
+Prerequisites: Use the nine conditions in ADR-0014/product §15, actual workflow adoption from #19, and identified hosts including Windows/OneDrive and POSIX.
+
+1. For each of the nine conditions, identify an actual user/workflow observation or mark the condition unmet. Include schemas, host identity, run links, repository context, outcomes, and limitations.
+2. Collect evidence of user preference, recovered squash causality, useful IDs, forecast accuracy, workspace/checkpoint benefits, safe resolution reuse, real-corpus behavior, portability limitations, and material overhead.
+3. Review the table with the maintainer. Distinguish observed user value from synthetic regression results, and record whether each condition is supported.
+4. Retain the table/evidence on the issue or approved approved artifact store and record the resulting gate assessment.
+
+Verification: All nine conditions must have adequate evidence before Gate B is treated as satisfied. Documentation of an unmet condition does not clear it.
+
+Failure handling and cleanup: Preserve unmet conditions and keep downstream gates closed. Do not infer adoption or user preference from green tests.
+
+Completion: attach the evidence/decision to [issue #41](https://github.com/jwh3times/vcs-lab/issues/41), resolve its human-action label when satisfied, update the private board, and point the Human TODO entry to the completed outcome.
+
+Publish only evidence suitable for the public issue/wiki. Redact private paths, repository content, and credentials from shared output. Sensitive vulnerability findings belong in a draft security advisory.
+
+[Back to Human TODO](human-todo) · [Benchmark host baselines](Benchmark-host-baselines)
