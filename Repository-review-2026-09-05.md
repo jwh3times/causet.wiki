@@ -276,6 +276,8 @@ Contract needed: agree corrected parser boundaries and version/migration treatme
 
 Work item: https://github.com/jwh3times/vcs-lab/issues/52
 
+For implemented behavior and current commands, see [Benchmark host baselines](Benchmark-host-baselines). The finding below describes the assessed commit.
+
 #### Problem and impact
 **Medium severity; confirmed by source inspection.** Documentation describes a per-host benchmark baseline, but selection uses `const hostKey = process.platform`. Every Linux machine compares with `hosts.linux`, and every Windows machine with `hosts.win32`, regardless of hardware or identity. An unrecognized machine with a recognized OS cannot take the documented no-host-baseline skip path.
 

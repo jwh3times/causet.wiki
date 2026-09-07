@@ -1,5 +1,9 @@
 # vcs-lab wiki
 
+## Usage guides
+
+- [Benchmark host baselines](Benchmark-host-baselines): machine labels, recording, skipped latency, and release qualification.
+
 ## Repository reviews
 
 - [Repository review — 2026-09-05](Repository-review-2026-09-05): goal assessment, reproduced findings, and validation evidence.
