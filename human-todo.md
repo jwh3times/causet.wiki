@@ -12,6 +12,7 @@ merges. Agent preparation can continue while the human action is pending.
 | [#18](https://github.com/jwh3times/vcs-lab/issues/18) | [Resolve the native-program decision](Human-action-18) | Before changing the native-program decision or gates |
 | [#19](https://github.com/jwh3times/vcs-lab/issues/19) | [Decide and pilot the real branch-and-land workflow](Human-action-19) | Before claiming real branch-and-land adoption evidence |
 | [#22](https://github.com/jwh3times/vcs-lab/issues/22) | [Record the identified Windows benchmark baseline](Human-action-22) | Before Windows latency qualification |
+| [#68](https://github.com/jwh3times/vcs-lab/issues/68) | [Record the identified Linux benchmark baseline, or decide Windows-only](Human-action-68) | Before POSIX latency qualification, or the next release claiming one |
 | [#27](https://github.com/jwh3times/vcs-lab/issues/27) | [Evaluate causal-rebase usability before expanding ranges](Human-action-27) | Before expanding linear rebase; work remains parked |
 | [#41](https://github.com/jwh3times/vcs-lab/issues/41) | [Supply and review Gate B user evidence](Human-action-41) | Before treating Gate B as satisfied |
 | [#42](https://github.com/jwh3times/vcs-lab/issues/42) | [Establish representative host evidence and ratify budgets](Human-action-42) | Before ratifying representative performance budgets |
