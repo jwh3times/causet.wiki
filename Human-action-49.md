@@ -1,10 +1,16 @@
 # Decide the lifetime of published causal dependencies
 
+**Decision completed on 2026-09-09.** The maintainer explicitly accepted
+ADR-0025 and authorized implementation. The [recorded acceptance](https://github.com/jwh3times/vcs-lab/issues/49#issuecomment-5609611830)
+clears the contract gate; #49 is In Progress and no longer requires a human
+decision. Implementation and qualification are tracked in [PR #75](https://github.com/jwh3times/vcs-lab/pull/75).
+The decision procedure below is retained as the historical execution record.
+
 Canonical work item: [#49](https://github.com/jwh3times/vcs-lab/issues/49).
 Owner role: repository maintainer.
 
-When required: before changing live object-retention persistence. #49 requires
-an accepted retention/lifecycle ADR; the design is available in [PR #75](https://github.com/jwh3times/vcs-lab/pull/75).
+When required: before changing live object-retention persistence. This prerequisite
+is now satisfied by the accepted retention/lifecycle ADR.
 The bug remains open until implementation and qualification are complete.
 
 ## Prerequisites
