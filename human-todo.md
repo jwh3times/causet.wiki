@@ -16,6 +16,7 @@ merges. Agent preparation can continue while the human action is pending.
 | [#27](https://github.com/jwh3times/vcs-lab/issues/27) | [Evaluate causal-rebase usability before expanding ranges](Human-action-27) | Before expanding linear rebase; work remains parked |
 | [#41](https://github.com/jwh3times/vcs-lab/issues/41) | [Supply and review Gate B user evidence](Human-action-41) | Before treating Gate B as satisfied |
 | [#42](https://github.com/jwh3times/vcs-lab/issues/42) | [Establish representative host evidence and ratify budgets](Human-action-42) | Before ratifying representative performance budgets |
+| [#49](https://github.com/jwh3times/vcs-lab/issues/49) | [Decide published-object retention lifetime](Human-action-49) | Before implementing ADR-0025's retention/lifecycle contract |
 
 Each procedure identifies the owner role, prerequisites, numbered execution
 steps, verification, failure handling, and completion evidence. Replace example

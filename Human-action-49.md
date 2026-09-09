@@ -1,0 +1,58 @@
+# Decide the lifetime of published causal dependencies
+
+Canonical work item: [#49](https://github.com/jwh3times/vcs-lab/issues/49).
+Owner role: repository maintainer.
+
+When required: before changing live object-retention persistence. #49 requires
+an accepted retention/lifecycle ADR; the design is available in [PR #75](https://github.com/jwh3times/vcs-lab/pull/75).
+The bug remains open until implementation and qualification are complete.
+
+## Prerequisites
+
+Read [ADR-0025](https://github.com/jwh3times/vcs-lab/blob/jwh3times/pompano/docs/adr/0025-retain-the-object-closure-of-published-causal-facts.md)
+and the [reproduction evidence on #49](https://github.com/jwh3times/vcs-lab/issues/49#issuecomment-5607710237).
+GitHub access to comment on the issue or PR is sufficient. No live repository
+cleanup or destructive experiment is needed to make this decision.
+
+## Decision steps
+
+1. Review the proposed dependency set: the note attachment and every typed
+   commit, tree, and blob required by its accepted schema. Confirm that the
+   scope includes applications, rebase, provenance, and resolution stage blobs,
+   as well as hard-squash receipts.
+2. Review the publication boundary: update the shared retention root with notes
+   and any new resolution ref in one checked transaction. Retaining an object
+   must never make a target-unreachable receipt prove coverage.
+3. Choose the lifetime policy. The recommendation is **no automatic
+   expiration**: branch deletion, note deletion, and abort do not reclaim
+   previously retained objects. This preserves evidence at the cost of keeping
+   orphaned source history. If that cost is unacceptable, specify the desired
+   reclamation trigger and what evidence may become invalid before accepting
+   an alternative.
+4. Record either “Accept ADR-0025 as proposed” or the requested changes on #49
+   or PR #75. If accepting, explicitly include the conservative lifetime policy
+   so implementation does not infer approval for pruning or erasure semantics.
+5. After acceptance is recorded, update ADR-0025 to Accepted, remove the
+   `human-action-required` label from #49, and move its existing card on the
+   [private board](https://github.com/users/jwh3times/projects/7) to In Progress
+   with its contract gate cleared. The implementation agent can perform these
+   updates from the recorded decision. Keep #49 open through implementation.
+
+## Verification, recovery, and completion
+
+A completed decision has a linked acceptance or revision request, a matching
+ADR status, and matching issue/board state. Accepting the ADR does not establish
+that publication, migration, or transport has been fixed: those require the
+regressions and qualification listed in the ADR and issue.
+
+If the proposal is revised, leave the ADR Proposed and the existing contract
+gate in place while the revision is reviewed. Do not delete retention refs,
+expire reflogs, or run pruning commands in a valuable repository as a shortcut
+to evaluating storage cost. The bounded probes already supplied the initial
+reachability evidence in disposable repositories.
+
+Completion evidence belongs on #49. Update this procedure to link the accepted
+decision when available; do not close the defect just because the design is
+accepted.
+
+[Back to Human TODO](human-todo)
