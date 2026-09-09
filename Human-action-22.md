@@ -2,6 +2,8 @@
 
 Canonical work item: [#22](https://github.com/jwh3times/vcs-lab/issues/22).
 
+**Completed 2026-09-09.** `lab-windows-a` was recorded on the quiet Windows host and qualifies: reference `hosts.lab-windows-a`, `latencySkipped` false, 30 comparisons passing and none skipped. Evidence is on the issue. This procedure stays in force for the next re-record; substitute the assigned label wherever the steps below name one, and note that the expected publication count is now 42 rather than the 41 these steps were written against.
+
 When required: Before Windows latency qualification. The issue carries current status, decisions, and completion evidence.
 
 Owner role: Windows qualification-machine owner.
