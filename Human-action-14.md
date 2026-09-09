@@ -8,6 +8,20 @@ Owner role: Windows host owner.
 
 Prerequisites: Complete #22 first. Use a quiet Windows machine with OneDrive actively syncing and a disposable location approved by its owner.
 
+Resolution retention has a separate Windows path limit, tracked in
+[#67](https://github.com/jwh3times/vcs-lab/issues/67). A `path-length-exceeded`
+failure names the absolute ref lock-path length and is not evidence of a sync
+failure. With Git long paths disabled, the lock path must fit within 259
+characters; an ordinary SHA-1 repository root can therefore use at most 113
+characters for a blob-result resolution. Linked worktrees use the common Git
+directory's path. See the [current path budgets and recovery instructions](https://github.com/jwh3times/vcs-lab/blob/main/docs/testing.md#windows-resolution-retention-paths).
+
+If this diagnostic occurs, preserve the output, abort any pending vlab operation
+with that operation's `--abort` command, and repeat in a shorter disposable
+location. Alternatively, enable `git config core.longpaths true` locally in the
+affected fixture and record that setting in the evidence. Do not treat a run
+that stopped on this path limit as a completed OneDrive qualification.
+
 1. Confirm the OneDrive client is running with `Get-Process OneDrive` in PowerShell. Stop if the client is absent or the machine is under substantial load.
 2. Choose a new disposable folder inside the synced tree. Record the original shell TEMP/TMP values, then point both at that folder for this shell only. Expected result: benchmark fixtures are created inside the synced location.
 
