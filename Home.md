@@ -8,6 +8,8 @@
 
 ## Maintained contracts
 
+- [Semantic-merge conformance](https://github.com/jwh3times/vcs-lab/blob/main/docs/semantic-conformance/README.md): shared fixture rules, exact merge checks, and known fence defects.
+
 - [Architecture table maintenance](https://github.com/jwh3times/vcs-lab/blob/main/docs/README.md#documentation-lifecycle): regenerate source and schema tables and check drift.
 - [Structured-document adapters](https://github.com/jwh3times/vcs-lab/blob/main/docs/structured-document-adapters.md): format acceptance requirements and the current Markdown example.
 - [Receipt timings](https://github.com/jwh3times/vcs-lab/blob/main/docs/schemas/receipt-timings.md): application, wall-clock, and Git metric boundaries, including publication exclusions.
