@@ -2,8 +2,10 @@
 
 **Decision completed on 2026-09-09.** The maintainer explicitly accepted
 ADR-0025 and authorized implementation. The [recorded acceptance](https://github.com/jwh3times/vcs-lab/issues/49#issuecomment-5609611830)
-clears the contract gate; #49 is In Progress and no longer requires a human
-decision. Implementation and qualification are tracked in [PR #75](https://github.com/jwh3times/vcs-lab/pull/75).
+cleared the contract gate. The implementation is merged in
+[PR #75](https://github.com/jwh3times/vcs-lab/pull/75), and #49 is closed.
+See [Causal object retention](Causal-object-retention) for historical backfill
+and transfer instructions. No further human decision is required for this item.
 The decision procedure below is retained as the historical execution record.
 
 Canonical work item: [#49](https://github.com/jwh3times/vcs-lab/issues/49).
@@ -11,11 +13,12 @@ Owner role: repository maintainer.
 
 When required: before changing live object-retention persistence. This prerequisite
 is now satisfied by the accepted retention/lifecycle ADR.
-The bug remains open until implementation and qualification are complete.
+Implementation and qualification are complete; the decision procedure remains
+available as the historical record.
 
 ## Prerequisites
 
-Read [ADR-0025](https://github.com/jwh3times/vcs-lab/blob/jwh3times/pompano/docs/adr/0025-retain-the-object-closure-of-published-causal-facts.md)
+Read [ADR-0025](https://github.com/jwh3times/vcs-lab/blob/main/docs/adr/0025-retain-the-object-closure-of-published-causal-facts.md)
 and the [reproduction evidence on #49](https://github.com/jwh3times/vcs-lab/issues/49#issuecomment-5607710237).
 GitHub access to comment on the issue or PR is sufficient. No live repository
 cleanup or destructive experiment is needed to make this decision.

@@ -6,7 +6,7 @@ When required: Before claiming real branch-and-land adoption evidence. The issue
 
 Owner role: Repository owner and participating workflow users.
 
-Prerequisites: Select a suitable real repository, participants, and identified Windows/POSIX hosts. Review the unresolved #49 retention limitation before relying on affected cases.
+Prerequisites: Select a suitable real repository, participants, and identified Windows/POSIX hosts. Review the accepted [causal object retention policy and backfill procedure](Causal-object-retention); #49 is fixed by PR #75. Existing historical notes require explicit backfill before relying on their object retention.
 
 1. Review the proposed use of `vlab branch`, attributed `vlab commit`, and compact landing in #19. Decide whether to adopt it, run a bounded pilot, or defer, and record the reason.
 2. For an adopted pilot, have the agent prepare a concrete reviewed workflow against the current CLI help and repository policy, preserving ordinary Git recovery. Specify the actor declaration and landing policy before changing real work.
