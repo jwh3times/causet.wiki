@@ -6,6 +6,12 @@
 - [Benchmark host baselines](Benchmark-host-baselines): machine labels, recording, skipped latency, and release qualification.
 - [Causal object retention](Causal-object-retention): historical backfill, lifetime, and complete metadata transfer.
 
+## Maintained contracts
+
+- [Architecture table maintenance](https://github.com/jwh3times/vcs-lab/blob/main/docs/README.md#documentation-lifecycle): regenerate source and schema tables and check drift.
+- [Structured-document adapters](https://github.com/jwh3times/vcs-lab/blob/main/docs/structured-document-adapters.md): format acceptance requirements and the current Markdown example.
+- [Receipt timings](https://github.com/jwh3times/vcs-lab/blob/main/docs/schemas/receipt-timings.md): application, wall-clock, and Git metric boundaries, including publication exclusions.
+
 ## Repository reviews
 
 - [Repository review — 2026-09-05](Repository-review-2026-09-05): goal assessment, reproduced findings, and validation evidence.
