@@ -6,6 +6,13 @@ When required: Before claiming OneDrive qualification. The bounded native decisi
 
 Owner role: Windows host owner.
 
+The owner reports a OneDrive startup error; #14 is `ready-for-human`. Before
+the probe, record the exact error/code on #14 without account secrets, resolve
+it on this host, and verify signed-in, unpaused syncing of the intended root.
+Do not run qualification while startup fails or infer that an earlier
+background process meant sync was healthy. Preserve the error details if it
+cannot be resolved; the probe remains blocked until the client is usable.
+
 Prerequisites: #22 is complete; use the identified `lab-windows-a` baseline. Use a quiet Windows machine with OneDrive signed in and actively syncing and a disposable location approved by its owner. Current task authorization covers the disposable probe. If `Get-Process OneDrive` returns nothing, start OneDrive from the Windows Start menu and sign in if prompted. Check its tray icon for an active, unpaused sync connection to the intended root before continuing. A directory named OneDrive without a running client is not sufficient.
 
 Resolution retention has a separate Windows path limit, tracked in

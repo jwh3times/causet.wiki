@@ -6,6 +6,12 @@ When required: Before treating Gate B as satisfied. The issue carries current st
 
 Owner role: Maintainer and participating users.
 
+The maintainer accepted the refreshed standing evidence record after PR #86.
+The assembly/review item #41 is complete. This acceptance leaves all nine
+Gate B conditions unproven and downstream store/protocol work gated. The
+procedure below remains available for future evidence reviews; closing the
+assembly item does not satisfy its recorded conditions.
+
 Prerequisites: Use the nine conditions in ADR-0014/product §15, actual workflow adoption from #19, and identified hosts including Windows/OneDrive and POSIX.
 
 1. For each of the nine conditions, identify an actual user/workflow observation or mark the condition unmet. Include schemas, host identity, run links, repository context, outcomes, and limitations.
