@@ -8,14 +8,66 @@ Owner role: Repository owner and participating workflow users.
 
 Prerequisites: Select a suitable real repository, participants, and identified Windows/POSIX hosts. Review the accepted [causal object retention policy and backfill procedure](Causal-object-retention); #49 is fixed by PR #75. Existing historical notes require explicit backfill before relying on their object retention.
 
-1. Review the proposed use of `vlab branch`, attributed `vlab commit`, and compact landing in #19. Decide whether to adopt it, run a bounded pilot, or defer, and record the reason.
-2. For an adopted pilot, have the agent prepare a concrete reviewed workflow against the current CLI help and repository policy, preserving ordinary Git recovery. Specify the actor declaration and landing policy before changing real work.
-3. Use the reviewed workflow for actual increments and capture carried provenance, receipt usefulness, forecast/application agreement, explicit resolution reuse, and recovery outcomes. Record whole-invocation measurements separately from receipt metrics that omit publication.
-4. Attach the real-session evidence to the issue and feed the resulting evidence into the Gate B review.
+The owner has adopted a bounded pilot in this repository; #19 records the earlier
+increments and subsequent evidence. Continue with actual reviewed work using
+the procedure below. This adoption does not establish the outstanding POSIX or
+sustained-workload evidence by itself.
+
+1. Fetch `origin` and start from the delivered base. In a clean working checkout,
+   use `vlab branch <work-branch> origin/main`. For stacked increments, explicitly
+   name the preceding source branch and record the PR dependency. Never assume
+   a previously landed source branch has advanced to the new `main`.
+2. Implement and review one coherent increment. Stage the intended files with
+   `git add`, inspect `git diff --cached`, then run
+   `vlab commit -m "<conventional subject>" --generated-by <agent> --json`.
+   Use the agent actually producing the work. Do not declare `--reviewed-by`
+   before that review has happened. Save the Change-Id, commit, and declared
+   provenance. Measure whole-process elapsed time separately from receipt fields.
+3. Push the work branch, notes, and retention root together:
+   `git push --atomic origin <work-branch> refs/notes/vcs-lab refs/vcs-lab/retention`.
+   Open a PR with its issue, compatibility impact, and validation. Follow the
+   ordinary review and CI policy; high-risk changes need full platform
+   qualification on the source candidate. Use `Serves #N` for partial work so
+   a merge does not close a larger evidence item prematurely.
+4. After review and checks pass, fetch again in the clean checkout holding
+   `main`. Confirm it matches `origin/main`, the source SHA still matches the
+   reviewed PR, and the expected merge tree matches the reviewed result. For a
+   stack, land in dependency order and retarget the next PR to `main` before its
+   landing. Stop on an unexpected source or target movement.
+5. Run `vlab merge <work-branch> --compact -m "<landing subject>" --json` in that
+   clean `main` checkout. Keep the source parent; do not use `--hard-squash` in
+   this pilot. Measure the whole invocation and retain the receipt. Compare the
+   resulting tree with the reviewed candidate and confirm the two parents.
+6. Run `vlab provenance <landing-commit> --json` and `vlab metadata validate --json`.
+   Confirm carried provenance names the absorbed source commit, expected actor
+   declarations are retained, and validation reports no errors or warnings.
+   Publish `main`, notes, and retention atomically:
+   `git push --atomic origin main refs/notes/vcs-lab refs/vcs-lab/retention`.
+7. Verify remote refs and the PR's merged state. Retain public-safe source/landing
+   IDs, Change-Ids, receipt IDs, carried-provenance evidence, tree equality,
+   metadata validation counts, CI links, and whole-invocation measurements on
+   #19. State host/load conditions and distinguish unexercised forecast,
+   resolution-reuse, workspace, or recovery behavior from observed outcomes.
+8. Before the next independent increment, start a fresh branch from updated
+   `origin/main`, or fast-forward a clean retained working branch with
+   `git merge --ff-only origin/main`. Compact landing does not advance the old
+   source branch. Never reset or discard dirty work to catch up.
+
+Ordinary branch fetches do not transfer complete causal metadata between clones.
+Use the [retention and transfer procedure](Causal-object-retention) when bringing
+another participating clone or host into the pilot.
 
 Verification: The adoption decision and observed real workflow outcomes must be recorded. Synthetic demonstrations and ordinary Git PR merges alone do not establish the requested evidence.
 
-Failure handling and cleanup: Stop the pilot on unexpected mutation or unsafe recovery. Preserve diagnostic evidence and use the reviewed recovery procedure; do not rewrite shared history to manufacture evidence.
+Failure handling and cleanup: Stop the pilot on unexpected mutation or unsafe
+recovery. If Git reports a merge conflict, no landing receipt has been recorded;
+inspect `git status` and preserve evidence before using ordinary `git merge
+--abort` to return to the clean pre-merge state. If a commit exists but metadata
+publication fails, retain that commit and use the documented provenance/retention
+repair procedure instead of rerunning the commit as if it never happened. If an
+atomic push is rejected, fetch and inspect the conflicting refs; do not force
+push. Preserve diagnostic evidence and do not rewrite shared history to
+manufacture evidence.
 
 Completion: attach the evidence/decision to [issue #19](https://github.com/jwh3times/vcs-lab/issues/19), resolve its human-action label when satisfied, update the private board, and point the Human TODO entry to the completed outcome.
 
