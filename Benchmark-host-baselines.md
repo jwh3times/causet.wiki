@@ -71,8 +71,14 @@ explicit migration instead of silently dropping data or relaxing limits.
 ## Qualification and further reading
 
 Maintainers must establish identified baselines on the actual qualification
-machines before using latency as release evidence. The Windows re-record is
-tracked in [#22](https://github.com/jwh3times/vcs-lab/issues/22); real-repository,
+machines before using latency as release evidence. The Windows re-record in
+[#22](https://github.com/jwh3times/vcs-lab/issues/22) established `lab-windows-a`.
+Current releases qualify latency on that matching Windows machine only, as
+selected in [#68](https://github.com/jwh3times/vcs-lab/issues/68). The Linux
+commands above illustrate a future recording; no identified Linux baseline
+exists. Linux latency is unqualified, while Windows/POSIX functional release
+testing remains required. See the [qualification procedure](Human-action-68)
+for current checks and the evidence needed to add Linux coverage. Real-repository,
 multi-host evidence and budget ratification remain in
 [#42](https://github.com/jwh3times/vcs-lab/issues/42). These issues carry progress
 and acceptance criteria. A successful synthetic benchmark does not ratify

@@ -1,28 +1,62 @@
-# Record the identified Linux benchmark baseline, or decide latency qualification is Windows-only
+# Windows-only release latency qualification
 
 Canonical work item: [#68](https://github.com/jwh3times/vcs-lab/issues/68).
 
-When required: Before POSIX latency qualification, or before the next release that claims one. The issue carries current status, decisions, and completion evidence.
+The maintainer selected Windows-only latency qualification for current releases.
+The matching identified `lab-windows-a` machine is the qualification host. Linux
+latency remains unqualified. Functional Windows/POSIX release testing and the
+separate multi-host workload evidence and budget gates remain required.
 
-Owner role: Linux qualification-machine owner, or the repository maintainer for the Windows-only decision.
+Owner role: Repository maintainer and qualification-machine owner. The decision
+and delivery evidence are on #68; this procedure remains available for releases
+and any future proposal to add Linux qualification.
 
-Prerequisites: A real, quiet Linux machine — not a hosted CI runner and not a container sharing the maintainer's Windows host, since both share resources and can confirm deterministic counts but cannot qualify latency. A clean checkout, Node 20+, Git 2.40+, a stable public-safe host label, and no competing suites. Use platform defaults without engine or session overrides so the deterministic comparison against the preserved historical entry stays meaningful.
+## Current release check
 
-This procedure has two mutually exclusive outcomes. Decide which one applies before starting: if no quiet Linux machine is available and none is planned, go straight to step 6.
+Prerequisites: The matching Windows machine, a quiet environment, a clean release
+candidate checkout, Node 20+, Git 2.40+, and the hardware/settings recorded under
+`hosts.lab-windows-a`. Do not run competing benchmark or test suites.
 
-1. Confirm the gap still exists: `hosts` in `benchmarks/baseline.json` is empty, so every latency comparison is skipped on every machine. If another identified Linux entry already exists, this issue is already satisfied.
-2. On the quiet Linux machine, run `npm run test:benchmark -- --host <assigned-linux-label>` before recording. A latency skip is expected for an unknown identity; inspect the deterministic findings.
-3. Confirm the deterministic counts match the preserved `legacyHosts.linux` entry, whose `publication` count is already 57. Unlike Windows, no count change is expected here. Investigate any difference before recording.
-4. Run `npm run benchmark:record -- --host <assigned-linux-label>` deliberately, then `npm run test:benchmark -- --host <assigned-linux-label> --json`.
-5. Confirm the selected reference is `hosts.<assigned-linux-label>`, `latencySkipped` is false, and comparisons pass. Review CPU/memory, architecture, OS/toolchain, overrides, and the baseline diff, then commit the reviewed entry with its explanation. Preserve every other entry and all historical measurements; do not relax tolerances.
-6. **Windows-only alternative.** If no quiet Linux machine will be available, record that decision on the issue with its reason, and update `docs/testing.md` so release-gate item 10 states which platforms it can actually cover. This is a legitimate outcome and is better than leaving the gate silently unsatisfiable, but it must be a deliberate decision rather than the status quo.
+1. Review the candidate commit and baseline provenance. Do not borrow the label
+   for another Windows machine or change engine/session overrides to bypass a
+   mismatch.
+2. Run `npm run test:benchmark -- --host lab-windows-a --json`.
+3. Verify the reference is `hosts.lab-windows-a`, `latencySkipped` is false, and
+   comparisons pass. Retain the candidate, toolchain, and output as issue/CI
+   evidence outside the tracked source tree.
+4. Complete the remaining [release gates](https://github.com/jwh3times/vcs-lab/blob/main/docs/testing.md#release-gate),
+   including the Windows/POSIX functional matrix. A Windows latency pass supplies
+   no Linux latency or production-budget claim.
 
-Verification: Either an identified `hosts.<label>` Linux entry with a passing matching-host check, or a recorded Windows-only decision with `docs/testing.md` updated to match. A deterministic-only pass or a latency skip does not qualify host latency, and neither does a container or CI run.
+On a failure or mismatch, preserve output and investigate. Do not re-record just
+to clear a regression. Discard measurements taken under load and rerun when quiet.
+Benchmark fixtures normally remove themselves; inspect any disposable leftovers
+and retain evidence before cleanup. Never change shared history for qualification.
 
-Failure handling and cleanup: On unexpected count growth, preserve the output and investigate before re-recording — a changed count is a real signal, not noise. Benchmark fixtures normally clean themselves; remove only identified disposable leftovers after evidence is retained. If the machine turns out not to be quiet, discard the run rather than committing figures taken under load.
+## Adding Linux qualification later
 
-Completion: attach the evidence or the decision to [issue #68](https://github.com/jwh3times/vcs-lab/issues/68), resolve its human-action label when satisfied, update the private board, and point the Human TODO entry to the completed outcome.
+Prerequisites: A real quiet identified Linux machine, a reviewed scope extension,
+clean candidate checkout, and the supported Node/Git toolchain. A shared hosted
+runner or Linux container sharing the Windows host cannot qualify latency.
 
-Publish only evidence suitable for the public issue/wiki. Redact private paths, repository content, and credentials from shared output. Sensitive vulnerability findings belong in a draft security advisory.
+1. Assign a stable public-safe label and run
+   `npm run test:benchmark -- --host <assigned-linux-label>` before recording.
+   An unknown identity should skip latency. Inspect all deterministic findings.
+2. Investigate differences against current fixture semantics. Historical Linux
+   publication count 57 predates atomic object retention (#49), so unchanged
+   legacy process counts are not an acceptance condition. Preserve that legacy
+   entry and document the cause of changed counts before recording.
+3. Run `npm run benchmark:record -- --host <assigned-linux-label>` deliberately,
+   then `npm run test:benchmark -- --host <assigned-linux-label> --json`.
+4. Review provenance and the baseline diff; preserve other entries and tolerances.
+   Verify the selected identified reference, `latencySkipped: false`, and passing
+   comparisons on the matching machine. Commit the reviewed baseline with its
+   explanation and update the release scope consistently.
 
-[Back to Human TODO](human-todo) · [Benchmark host baselines](Benchmark-host-baselines) · [Windows counterpart](Human-action-22)
+Completion evidence for #68 is the maintainer's Windows-only decision plus the
+delivered testing contract. This does not complete the separate evidence work in
+[#42](https://github.com/jwh3times/vcs-lab/issues/42).
+
+Publish only public-safe evidence. Redact private paths and credentials.
+
+[Back to Human TODO](human-todo) · [Benchmark host baselines](Benchmark-host-baselines)
