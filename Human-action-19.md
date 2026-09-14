@@ -57,6 +57,24 @@ Ordinary branch fetches do not transfer complete causal metadata between clones.
 Use the [retention and transfer procedure](Causal-object-retention) when bringing
 another participating clone or host into the pilot.
 
+## Workspace and forecast participation
+
+The [workspace pilot observation](https://github.com/jwh3times/vcs-lab/issues/19#issuecomment-5659735263)
+uses real #86 work and a separate review workspace. It supplies one clean
+forecast/application pair, not a conflicted-history rate or concurrent-agent
+benefit. Repeat on actual work, including the participating POSIX host:
+
+1. From the current repository, run `vlab workspace create <work-name> --from origin/main --path <new-worktree-path> --owner <actual-actor> --focus <work-purpose> --json`. Record whole-process time and materialized files/bytes outside the tracked tree. Expected result: a registered workspace and `vlab/ws/<work-name>` compatibility branch.
+2. Work in that path. Before a handoff, record HEAD and `git diff --cached`, run `vlab workspace checkpoint --label <handoff-label> --json`, and confirm HEAD/index stayed unchanged while the checkpoint captured the intended draft. Record whether the next actor actually used it; do not manufacture a recovery event.
+3. Commit the reviewed work with the attributed commit procedure above. Create a second clean review workspace from the intended target with the same `workspace create` syntax and a different name/path.
+4. In the review workspace, run `vlab forecast vlab/ws/<work-name> --json`. Inspect classifications, blockers, and predicted tree. If it is complete and acceptable, run `vlab reconcile vlab/ws/<work-name> --use-forecast <forecast-id> --json`. If blocked or stale, preserve the report and resolve/reforecast through the documented workflow; do not bypass the pin.
+5. Compare the forecast's predicted tree, receipt result tree, and `git rev-parse 'HEAD^{tree}'`. Validate the actual change and run `vlab metadata validate --strict --json`. Retain source/result IDs, preserved Change-Ids, receipt schema, whole-invocation time, process counters, and observed outcomes on #19. Treat receipt phase timings separately from complete invocation timings.
+6. Land the original reviewed source through the compact workflow above. A review-workspace application is an integration check, not the main landing. Preserve its branch/receipt evidence. When finished and clean with no pending operation, `vlab workspace archive <review-name> --json` releases its worktree while retaining workspace identity and branch/checkpoint refs. Preserve failures and use the operation's `--abort` before archiving a pending operation.
+
+Owner decisions still needed: name the participating POSIX host/actor, report
+whether the workflow improved actual work, and define a user-consequence-based
+budget for the named agent-step sequence. Functional hosted CI is separate.
+
 Verification: The adoption decision and observed real workflow outcomes must be recorded. Synthetic demonstrations and ordinary Git PR merges alone do not establish the requested evidence.
 
 Failure handling and cleanup: Stop the pilot on unexpected mutation or unsafe

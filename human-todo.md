@@ -8,14 +8,14 @@ merges. Agent preparation can continue while the human action is pending.
 
 | Issue | Procedure | When needed |
 | --- | --- | --- |
-| [#14](https://github.com/jwh3times/vcs-lab/issues/14) | [Run the OneDrive path probe](Human-action-14) | Before OneDrive qualification and the related native-program decision |
+| [#14](https://github.com/jwh3times/vcs-lab/issues/14) | [Run the OneDrive path probe](Human-action-14) | Running, signed-in sync client and quiet host required; native decision is complete independently |
 | [#18](https://github.com/jwh3times/vcs-lab/issues/18) | [Bounded native read-engine decision accepted](Human-action-18) | **Done**: ADR-0027 accepted; the bounded optional read increment shipped through #83 |
-| [#19](https://github.com/jwh3times/vcs-lab/issues/19) | [Continue the adopted branch-and-land pilot](Human-action-19) | Windows increments recorded; participating POSIX host and sustained workflow evidence remain required |
+| [#19](https://github.com/jwh3times/vcs-lab/issues/19) | [Continue the adopted branch-and-land pilot](Human-action-19) | Windows compact/workspace/checkpoint/forecast evidence recorded; POSIX participation and sustained outcomes remain required |
 | [#22](https://github.com/jwh3times/vcs-lab/issues/22) | [Record the identified Windows benchmark baseline](Human-action-22) | **Done 2026-09-09**: `lab-windows-a` recorded and qualified; the procedure stays for the next re-record |
 | [#68](https://github.com/jwh3times/vcs-lab/issues/68) | [Windows-only release latency qualification](Human-action-68) | **Done**: Windows-only scope delivered in PR #82; current releases qualify the matching `lab-windows-a` machine only. Functional Windows/POSIX qualification remains required |
 | [#27](https://github.com/jwh3times/vcs-lab/issues/27) | [Evaluate causal-rebase usability before expanding ranges](Human-action-27) | Before expanding linear rebase; work remains parked |
-| [#41](https://github.com/jwh3times/vcs-lab/issues/41) | [Supply and review Gate B user evidence](Human-action-41) | Before treating Gate B as satisfied |
-| [#42](https://github.com/jwh3times/vcs-lab/issues/42) | [Establish representative host evidence and ratify budgets](Human-action-42) | Before ratifying representative performance budgets |
+| [#41](https://github.com/jwh3times/vcs-lab/issues/41) | [Supply and review Gate B user evidence](Human-action-41) | Review the refreshed table; accepting an unmet evidence record does not clear Gate B |
+| [#42](https://github.com/jwh3times/vcs-lab/issues/42) | [Establish representative host evidence and ratify budgets](Human-action-42) | Real-clone Windows reads recorded; broader workloads, POSIX measurements, and budget decision remain |
 | [#49](https://github.com/jwh3times/vcs-lab/issues/49) | [Published-object retention decision completed](Human-action-49) | **Done**: ADR accepted 2026-09-09; implementation merged in PR #75. [Backfill guide](Causal-object-retention) |
 
 Each procedure identifies the owner role, prerequisites, numbered execution

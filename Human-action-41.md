@@ -10,8 +10,8 @@ Prerequisites: Use the nine conditions in ADR-0014/product §15, actual workflow
 
 1. For each of the nine conditions, identify an actual user/workflow observation or mark the condition unmet. Include schemas, host identity, run links, repository context, outcomes, and limitations.
 2. Collect evidence of user preference, recovered squash causality, useful IDs, forecast accuracy, workspace/checkpoint benefits, safe resolution reuse, real-corpus behavior, portability limitations, and material overhead.
-3. Review the table with the maintainer. Distinguish observed user value from synthetic regression results, and record whether each condition is supported.
-4. Retain the table/evidence on the issue or approved approved artifact store and record the resulting gate assessment.
+3. Review the [standing evidence table](https://github.com/jwh3times/vcs-lab/blob/main/docs/product.md#native-implementation-gate) with the maintainer. It distinguishes actual Windows compact delivery, workspace/checkpoint use, and a clean pinned forecast/application from the still-missing sustained, conflicted, and POSIX outcomes. Record either acceptance of the table as the standing record or specific corrections on #41. Accepting a table with unmet conditions does not accept Gate B.
+4. Retain run evidence on the issue or approved artifact store and record the resulting gate assessment. #19 owns participation and user outcomes, #42 owns representative performance/budgets, and #14 owns synced-folder evidence. Do not duplicate their follow-up issues.
 
 Verification: All nine conditions must have adequate evidence before Gate B is treated as satisfied. Documentation of an unmet condition does not clear it.
 

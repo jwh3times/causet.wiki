@@ -2,11 +2,11 @@
 
 Canonical work item: [#14](https://github.com/jwh3times/vcs-lab/issues/14).
 
-When required: Before OneDrive qualification and the related native-program decision. The issue carries current status, decisions, and completion evidence.
+When required: Before claiming OneDrive qualification. The bounded native decision and #83 delivery are complete independently; this measurement opens no wider phase. The issue carries current status, decisions, and completion evidence.
 
 Owner role: Windows host owner.
 
-Prerequisites: Complete #22 first. Use a quiet Windows machine with OneDrive actively syncing and a disposable location approved by its owner.
+Prerequisites: #22 is complete; use the identified `lab-windows-a` baseline. Use a quiet Windows machine with OneDrive signed in and actively syncing and a disposable location approved by its owner. Current task authorization covers the disposable probe. If `Get-Process OneDrive` returns nothing, start OneDrive from the Windows Start menu and sign in if prompted. Check its tray icon for an active, unpaused sync connection to the intended root before continuing. A directory named OneDrive without a running client is not sufficient.
 
 Resolution retention has a separate Windows path limit, tracked in
 [#67](https://github.com/jwh3times/vcs-lab/issues/67). A `path-length-exceeded`
@@ -31,14 +31,14 @@ that stopped on this path limit as a completed OneDrive qualification.
    if (-not $env:OneDrive) { throw "Choose the actual synced OneDrive root first." }
    $vlabSavedTemp = $env:TEMP
    $vlabSavedTmp = $env:TMP
-   $vlabProbe = Join-Path $env:OneDrive ("vlab-probe-" + [guid]::NewGuid().ToString())
+   $vlabProbe = Join-Path $env:OneDrive ("vp-" + [guid]::NewGuid().ToString('N').Substring(0,8))
    New-Item -ItemType Directory -Path $vlabProbe | Out-Null
    $env:TEMP = $vlabProbe
    $env:TMP = $vlabProbe
    ```
 
 3. Run `npm run test:benchmark -- --host <assigned-windows-label> --json` from the clean source checkout, using the identified unsynced baseline on that same machine. Preserve output even if the check reports a regression; record the synced/unsynced distinction explicitly.
-4. Compare Git-best-mode phase measurements with the unsynced reference and the documented 1,000 ms reopening condition. Attach output and environment details to this follow-up and summarize the result for #18.
+4. Compare Git-best-mode phase measurements with the unsynced reference. Record sync state, fixture path length, load conditions, failures, raw samples, and the distinction between the historical 1,000 ms reopening condition and ADR-0027's already accepted bounded native decision. Attach the evidence to #14. A pass in a stopped or paused client is not OneDrive qualification.
 
 Verification: Evidence must come from a running OneDrive client and an identified quiet host, not an ordinary Windows CI runner. A measured miss informs #18; it does not automatically authorize native implementation.
 
