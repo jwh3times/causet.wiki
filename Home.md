@@ -8,7 +8,8 @@
 
 ## Maintained contracts
 
-- [Semantic-merge conformance](https://github.com/jwh3times/vcs-lab/blob/main/docs/semantic-conformance/README.md): shared fixture rules, exact merge checks, and known fence defects.
+- [Semantic-merge conformance](https://github.com/jwh3times/vcs-lab/blob/main/docs/semantic-conformance/README.md): shared fixture rules, exact merge checks, corrected fences, and historical parser views.
+- [Markdown fence migration](Markdown-fence-migration): verified identity migration, old semantic approvals, and affected historical bases.
 
 - [Architecture table maintenance](https://github.com/jwh3times/vcs-lab/blob/main/docs/README.md#documentation-lifecycle): regenerate source and schema tables and check drift.
 - [Structured-document adapters](https://github.com/jwh3times/vcs-lab/blob/main/docs/structured-document-adapters.md): format acceptance requirements, the current Markdown example, and [requirement-level merge constraints](https://github.com/jwh3times/vcs-lab/blob/main/docs/structured-document-adapters.md#requirement-level-merge-evaluation).
