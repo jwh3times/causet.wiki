@@ -6,6 +6,7 @@
 - [Benchmark host baselines](Benchmark-host-baselines): machine labels, recording, skipped latency, and release qualification.
 - [Causal object retention](Causal-object-retention): historical backfill, lifetime, and complete metadata transfer.
 - [Notes session reads](Notes-session-reads): shared discovery and blob reads, Git fallback, and process tracing.
+- [Optional native resolution reads](Native-resolution-reads): build, profile, complete-operation fallback, and qualification.
 
 ## Maintained contracts
 

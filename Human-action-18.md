@@ -34,7 +34,7 @@ needed merely to start the required dependency review.
 3. Implement and validate under #83. Require actual native execution, all six
    functional modes on Windows/Ubuntu plus Node 20, Git-output equality, bounded
    hostile-input handling, zero Git processes in the supported catalog phase,
-   and working fallback. Today's binding-missing mode is only seam qualification.
+   and working fallback. A binding-missing run is only seam qualification.
 4. Before shipping, perform the ADR's three independent quiet matching-host
    comparisons, at least nine samples each, alternating timing order. Every
    comparison must meet 110%. Preserve raw samples and public-safe build/host
@@ -54,5 +54,7 @@ Completion of #18 means the accepted decision is delivered consistently in ADR,
 product/testing guidance, issue, and board. It does not claim a working backend.
 Retain this procedure and its Human TODO link as the record of the resolved
 owner action. Implementation results belong on #83.
+
+Current build and usage instructions are in [Optional native resolution reads](Native-resolution-reads).
 
 [Back to Human TODO](human-todo)
