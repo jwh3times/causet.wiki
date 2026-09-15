@@ -6,11 +6,11 @@ When required: Before expanding linear rebase; work remains parked. The issue ca
 
 Owner role: Maintainer and representative workflow users.
 
-Prerequisites: This feature remains parked. Prepare examples of existing linear v1 behavior; do not implement range expansion merely to collect feedback.
+Prerequisites: This feature remains parked. The examples exist; do not implement range expansion merely to collect feedback.
 
-1. Have the agent prepare concrete target-context examples covering a clean replay, a covered change, and an unexpected empty/conflict blocker, with the existing mapping and recovery behavior visible.
-2. Ask participating users to explain the predicted changes, origin/result identities, and recovery action for each example. Record misunderstandings and whether the behavior is understandable.
-3. Review the feedback and record whether the proposed range generalization is useful and explainable, needs a revised design, or should stay deferred.
+1. Step 1 is done (2026-09-15): the evaluation kit, a bash script that builds a disposable repository and walks the three scenarios (clean replay, covered change, unexpected-empty blocker with both recoveries) with a `PREDICT:` prompt before each command, is attached to [#27](https://github.com/jwh3times/vcs-lab/issues/27#issuecomment-5679986757), and a [recorded transcript](https://github.com/jwh3times/vcs-lab/issues/27#issuecomment-5679986998) shows what the tool did at `468cd06`. Save the script as `rebase-walkthrough.sh` and run `bash rebase-walkthrough.sh <checkout>/bin/vlab.js` on any machine with Node and Git; it writes only under the temp directory and removes its repository.
+2. Ask participating users (maintainer and workflow representatives) to answer each `PREDICT:` prompt before reading the output that follows it: the predicted changes, origin/result identities, and recovery action. Record each prediction, whether the observed output matched, and any place the model was surprising.
+3. Review the feedback against the proposed contract, [ADR-0032](https://github.com/jwh3times/vcs-lab/blob/main/docs/adr/0032-generalize-causal-rebase-to-explicit-linear-ranges.md) (Proposed), and record whether the range generalization is useful and explainable, needs a revised design, or should stay deferred; then answer the ADR's remaining numbered decisions.
 
 Verification: Concrete user feedback and the resulting scope decision must be recorded before broadening linear v1.
 
