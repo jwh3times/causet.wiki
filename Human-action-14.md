@@ -58,20 +58,15 @@ $env:TMP = $vlabSavedTmp
 ```
 
 After retaining the evidence, verify `$vlabProbe` names only this disposable
-probe. **List what the run left behind before removing it**: the 2026-09-15
-run left 95 items in the probe folder where an unsynced run leaves none, and
-they were removed unlisted, so the next run must record them:
+probe, list what the run left behind, then remove it:
 
 ```powershell
 Get-ChildItem -LiteralPath $vlabProbe -Recurse -Force | Select-Object FullName, Length, Attributes | Format-Table -AutoSize
+Remove-Item -LiteralPath $vlabProbe -Recurse
 ```
 
-Attach that listing (private path prefix redacted) to #14, then remove the
-folder with `Remove-Item -LiteralPath $vlabProbe -Recurse`. The folder syncs
-while present. Preserve failure evidence before cleanup.
-
-Completion: attach the evidence/decision to [issue #14](https://github.com/jwh3times/vcs-lab/issues/14), resolve its human-action label when satisfied, update the private board, and point the Human TODO entry to the completed outcome.
-
-Publish only evidence suitable for the public issue/wiki. Redact private paths, repository content, and credentials from shared output. Sensitive vulnerability findings belong in a draft security advisory.
-
-[Back to Human TODO](human-todo) · [Benchmark host baselines](Benchmark-host-baselines)
+Expect about 95 items, all under `node-compile-cache`: Node writes its compile
+cache to `os.tmpdir()`, so it lands in the probe folder. That is not a sync
+effect (verified 2026-09-17 on [#14](https://github.com/jwh3times/vcs-lab/issues/14)); anything outside that directory is
+worth reporting. Run with `--host <label>` or the deterministic check compares
+against the stale legacy entry and fails ([#100](https://github.com/jwh3times/vcs-lab/issues/100)).
