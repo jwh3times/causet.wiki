@@ -8,7 +8,7 @@ merges. Agent preparation can continue while the human action is pending.
 
 | Issue | Procedure | When needed |
 | --- | --- | --- |
-| [#14](https://github.com/jwh3times/vcs-lab/issues/14) | [Run the OneDrive path probe](Human-action-14) | Probe run 2026-09-15 with the client up (result on the issue); confirm the tray showed signed-in, unpaused sync during the window, or re-run with the tray verified and list leftovers before cleanup |
+| [#14](https://github.com/jwh3times/vcs-lab/issues/14) | [OneDrive path probe qualified](Human-action-14) | **Done**: owner confirmed active sync during the 2026-09-15 probe window (confirmed 2026-09-16); remaining #14 work needs no human |
 | [#18](https://github.com/jwh3times/vcs-lab/issues/18) | [Bounded native read-engine decision accepted](Human-action-18) | **Done**: ADR-0027 accepted; the bounded optional read increment shipped through #83 |
 | [#19](https://github.com/jwh3times/vcs-lab/issues/19) | [Continue the adopted branch-and-land pilot](Human-action-19) | Windows compact/workspace/checkpoint/forecast evidence recorded; POSIX participation and sustained outcomes remain required |
 | [#22](https://github.com/jwh3times/vcs-lab/issues/22) | [Record the identified Windows benchmark baseline](Human-action-22) | **Done 2026-09-09**: `lab-windows-a` recorded and qualified; the procedure stays for the next re-record |

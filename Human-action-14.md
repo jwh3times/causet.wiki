@@ -6,17 +6,13 @@ When required: Before claiming OneDrive qualification. The bounded native decisi
 
 Owner role: Windows host owner.
 
-Status 2026-09-15: the client was running again (up since 2026-09-14 19:37
-local, actively processing) and the probe below was run by the agent during a
-quiet window; the result is on
-[#14](https://github.com/jwh3times/vcs-lab/issues/14#issuecomment-5679705997).
-What remains human is the one thing the agent cannot see: confirm from the
-tray that the client was signed in and unpaused on the intended root during
-07:49 to 07:51 local on 2026-09-15. If it was, attach that confirmation to #14
-and resolve the label; if it was not, or if the startup error returns, record
-the exact error/code on #14 without account secrets, resolve it, and re-run
-the probe with the tray verified first. Do not infer sync health from a
-running process alone.
+Status 2026-09-16: **Done.** The owner confirmed the client was actively
+syncing the intended root during the 2026-09-15 probe window, so that run is
+the synced-folder measurement
+([result](https://github.com/jwh3times/vcs-lab/issues/14#issuecomment-5679705997),
+[confirmation](https://github.com/jwh3times/vcs-lab/issues/14#issuecomment-5708027483)).
+No human action remains. The steps below stay for an optional future synced
+run, whose main value would be listing the fixture leftovers before cleanup.
 
 Prerequisites: #22 is complete; use the identified `lab-windows-a` baseline. Use a quiet Windows machine with OneDrive signed in and actively syncing and a disposable location approved by its owner. Current task authorization covers the disposable probe. If `Get-Process OneDrive` returns nothing, start OneDrive from the Windows Start menu and sign in if prompted. Check its tray icon for an active, unpaused sync connection to the intended root before continuing. A directory named OneDrive without a running client is not sufficient.
 
