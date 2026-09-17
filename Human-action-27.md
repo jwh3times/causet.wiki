@@ -6,6 +6,8 @@ When required: Before expanding linear rebase; work remains parked. The issue ca
 
 Owner role: Maintainer and representative workflow users.
 
+Status 2026-09-17: **Done.** The owner ran the kit with a pause after each `PREDICT` prompt against `main` at `bd92f0b`; the tool matched every prediction, so the linear v1 model is judged understandable. ADR-0032 was accepted the same day and #27 is now ordinary implementation work ([decision](https://github.com/jwh3times/vcs-lab/issues/27)).
+
 Prerequisites: This feature remains parked. The examples exist; do not implement range expansion merely to collect feedback.
 
 1. Step 1 is done (2026-09-15): the evaluation kit, a bash script that builds a disposable repository and walks the three scenarios (clean replay, covered change, unexpected-empty blocker with both recoveries) with a `PREDICT:` prompt before each command, is attached to [#27](https://github.com/jwh3times/vcs-lab/issues/27#issuecomment-5679986757), and a [recorded transcript](https://github.com/jwh3times/vcs-lab/issues/27#issuecomment-5679986998) shows what the tool did at `468cd06`. Save the script as `rebase-walkthrough.sh` and run `bash rebase-walkthrough.sh <checkout>/bin/vlab.js` on any machine with Node and Git; it writes only under the temp directory and removes its repository.
