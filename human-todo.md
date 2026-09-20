@@ -16,6 +16,7 @@ merges. Agent preparation can continue while the human action is pending.
 | [#27](https://github.com/jwh3times/vcs-lab/issues/27) | [Causal-rebase usability judged](Human-action-27) | **Done**: the owner's walkthrough matched every prediction (2026-09-17); ADR-0032 accepted |
 | [#41](https://github.com/jwh3times/vcs-lab/issues/41) | [Supply and review Gate B user evidence](Human-action-41) | Done: maintainer accepted the standing evidence record; all nine Gate B conditions remain unproven |
 | [#42](https://github.com/jwh3times/vcs-lab/issues/42) | [Establish representative host evidence and ratify budgets](Human-action-42) | Real-clone Windows reads recorded; broader workloads, POSIX measurements, and budget decision remain |
+| [#115](https://github.com/jwh3times/vcs-lab/issues/115) | [Scope the board's auto-add workflow to this repository](Human-action-115) | The board keeps acquiring another repository's issues; project workflows are UI-only, so no agent can fix the filter |
 | [#49](https://github.com/jwh3times/vcs-lab/issues/49) | [Published-object retention decision completed](Human-action-49) | **Done**: ADR accepted 2026-09-09; implementation merged in PR #75. [Backfill guide](Causal-object-retention) |
 
 Each procedure identifies the owner role, prerequisites, numbered execution
