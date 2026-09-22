@@ -10,22 +10,19 @@ Owner role: Windows qualification-machine owner (`lab-windows-a`).
 
 Prerequisites: Quiet Windows host with the `lab-windows-a` identity, a clean checkout, no competing suites, and platform defaults with no engine or session overrides.
 
-## Step 0 — decide which commit is the release, before anything else
+## Step 0 — which commit is the release: decided
 
-The release was prepared at **`a4685aa`**, which is the commit gate 3 was dispatched against. `main` has since moved to **`5a9b8f8`** because [#122](https://github.com/jwh3times/vcs-lab/issues/122) landed afterwards, so `CHANGELOG.md` carries an `## Unreleased` section above `## 0.17.0`.
+**Decided on 2026-09-22: re-qualify and tag after #122.** The release candidate is **`cf371ea`**. [PR #127](https://github.com/jwh3times/vcs-lab/pull/127) folded #122's entry into `## 0.17.0`, so there is no `Unreleased` section, and v0.17.0 ships `--squash`/`--fixup` with the fix for the `rebase --abort` recovery defect rather than with the defect. The rationale is recorded on [the issue](https://github.com/jwh3times/vcs-lab/issues/124).
 
-- **Tag `a4685aa`.** The dispatched qualification pinned to it stands; nothing needs re-running. #122's fix ships in the next release.
-- **Re-qualify at `5a9b8f8` and tag that.** Requires a fresh manual dispatch (step 2 below applies to the new commit) and costs another full matrix run.
-
-**The consideration that makes this more than bookkeeping:** #122 fixed a recovery defect reachable only through `--squash` and `--fixup`, and those actions ship **in** v0.17.0. Tagging `a4685aa` releases the feature together with the defect, where `vlab rebase --abort` refuses with `dirty-worktree` and leaves no exit but deleting the journal by hand. That may still be the right call for a laboratory; it should be chosen rather than defaulted into. Record the decision on the issue before proceeding.
+Because of this, run 35739589896 (pinned to `a4685aa`) **does not** cover the candidate. Gate 3 and gate 10 both have to be met again at `cf371ea`.
 
 ## Steps
 
-1. Check out the commit chosen in step 0 and confirm the checkout is clean and the version constants agree: `node bin/vlab.js version` must print `vcs-lab 0.17.0`, and `package.json`, both `package-lock.json` fields, and `src/version.js` must match.
-2. **Only if you chose `5a9b8f8` or later:** dispatch the full qualification on that commit (`.github/workflows/ci.yml`, manual dispatch — a routine PR or main run does not satisfy gate 3) and confirm every job passes before continuing.
-3. **Gate 10.** Run `npm run test:benchmark -- --host lab-windows-a` on the quiet machine. Inspect the deterministic findings as well as latency.
-4. Confirm the selected reference is `hosts.lab-windows-a` and `latencySkipped` is false. A latency skip, a deterministic-only pass, or a historical OS entry **does not** satisfy this gate. If a count has grown, investigate the cause before deciding whether to re-record; do not relax tolerances to pass.
-5. Tag the chosen commit as `v0.17.0` with an annotated tag and push the tag.
+1. Check out `cf371ea` and confirm the checkout is clean and the version constants agree: `node bin/vlab.js version` must print `vcs-lab 0.17.0`, and `package.json`, both `package-lock.json` fields, and `src/version.js` must match.
+2. **Gate 10, first.** Run `npm run test:benchmark -- --host lab-windows-a` on the quiet machine, **before** the CI dispatch (a count regression found here saves a wasted matrix run). Inspect the deterministic findings as well as latency.
+3. Confirm the selected reference is `hosts.lab-windows-a` and `latencySkipped` is false. A latency skip, a deterministic-only pass, or a historical OS entry **does not** satisfy this gate. If a count has grown, investigate the cause before deciding whether to re-record; do not relax tolerances to pass.
+4. **Gate 3.** Dispatch the full qualification on `cf371ea` (`.github/workflows/ci.yml`, manual dispatch — a routine PR or main run does not satisfy gate 3) and confirm every job passes (15 of 15) before continuing.
+5. Tag `cf371ea` as `v0.17.0` with an annotated tag and push the tag.
 6. Publish the GitHub release for `v0.17.0`, which closes the remaining half of gate 8.
 
 Verification: an annotated `v0.17.0` tag on the chosen commit, pushed to origin; a published GitHub release; and a passing `lab-windows-a` benchmark check with `latencySkipped` false. Gate 3's dispatched run must name the same commit the tag does.
