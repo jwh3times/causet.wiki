@@ -2,6 +2,8 @@
 
 Canonical work item: [#124](https://github.com/jwh3times/vcs-lab/issues/124).
 
+**Status: Done (2026-09-23).** `v0.17.0` is tagged at `cf371ea` and [published](https://github.com/jwh3times/vcs-lab/releases/tag/v0.17.0). Gate 3: [run 35775710024](https://github.com/jwh3times/vcs-lab/actions/runs/35775710024), 15 of 15. Gate 10: passed on `lab-windows-a` with latency compared. The steps below are kept as the record of what was done.
+
 When required: Before v0.17.0 is tagged and published. The issue carries current status, decisions, and completion evidence.
 
 Owner role: Windows qualification-machine owner (`lab-windows-a`).
