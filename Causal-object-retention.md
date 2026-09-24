@@ -43,6 +43,20 @@ carrier instead of exporting the local retention chain. Import publishes local
 retention with notes and resolution refs; repeated imports are no-ops.
 
 Ordinary branch fetches do not transfer causal metadata. A manual notes-only
-fetch does not provide the envelope's complete dependency guarantee.
+fetch can expose a valid record without the retention carrier that keeps its
+attachment readable. In that state, `vlab metadata validate` reports
+`missing-attachment` even when the origin has every required object. For a
+low-level read from the same origin, fetch the notes and shared vlab refs
+together, then validate:
+
+```bash
+git fetch origin 'refs/notes/vcs-lab:refs/notes/vcs-lab' 'refs/vcs-lab/*:refs/vcs-lab/*'
+vlab metadata validate --json
+```
+
+The notes supply the records; `refs/vcs-lab/retention` keeps their attachments
+and other dependencies readable, and resolution refs retain reusable result
+objects. Direct ref fetching does not provide the envelope's validation,
+conflict preview, or quarantine, so use export/import for supported transfers.
 
 [Back to Home](Home)
