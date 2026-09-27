@@ -1,7 +1,7 @@
 # Performance testing
 
-This is the running performance report for the [standalone Rust CLI program](https://github.com/jwh3times/vcs-lab/issues/136).
-Measurements are taken at fixed checkpoints and recorded here, newest first. Raw samples are kept on
+This is the running performance report for the [standalone Rust CLI program](https://github.com/jwh3times/vcs-lab/issues/136):
+a repeatable procedure, and every checkpoint measured with it, newest first. Raw evidence is kept on
 [#151](https://github.com/jwh3times/vcs-lab/issues/151).
 
 **Policy ([ADR-0037](https://github.com/jwh3times/vcs-lab/blob/main/docs/adr/0037-reimplement-the-cli-in-rust-as-a-semantics-preserving-port.md), decision 7).**
@@ -14,7 +14,7 @@ information, not a verdict. A result that is slower than the JavaScript CLI beco
 
 | # | When | What it shows | Status |
 | --- | --- | --- | --- |
-| 0 | Before any Rust CLI code | The JavaScript CLI baseline: startup, whole commands on a real clone, and benchmark phases against the raw-Git floor | **Recorded 2026-09-27** |
+| 0 | Before any Rust CLI code | The JavaScript CLI baseline | **Recorded 2026-09-27** (harness `2131c6c1abbe`) |
 | 1 | After [#141](https://github.com/jwh3times/vcs-lab/issues/141), with every command delegated | The cost of the delegating shell on top of the JavaScript CLI | Pending |
 | 2 | After [#144](https://github.com/jwh3times/vcs-lab/issues/144), read-only commands native | The first native whole-command numbers | Pending |
 | 3 | After [#145](https://github.com/jwh3times/vcs-lab/issues/145), metadata writes | Note writes, envelopes, init and commit | Pending |
@@ -25,105 +25,406 @@ information, not a verdict. A result that is slower than the JavaScript CLI beco
 | 8 | After [#150](https://github.com/jwh3times/vcs-lab/issues/150), the packaged install | Startup through the npm-installed command, including any launcher | Pending |
 | 9 | At [#152](https://github.com/jwh3times/vcs-lab/issues/152), the cutover | The full picture with no Node on the path | Pending |
 
-Each checkpoint measures the Rust CLI, the JavaScript CLI, and the raw-Git floor side by side, on
-the same repository and in alternating order.
+## Procedure
 
-## Method
+This procedure produces a checkpoint that can be compared with every earlier checkpoint. Follow it
+exactly. If a step cannot be followed, record the deviation in the checkpoint's section. Do not
+quietly substitute a step.
 
-**Host.** `lab-windows-a` ([benchmark host baselines](Benchmark-host-baselines)) is the reference.
-It is an AMD Ryzen 7 5800X3D (16 logical CPUs) with 32 GiB of memory, Windows 11, and Git
-2.55.0.windows.3. POSIX figures are added when a host is available and are labeled as such. Record
-the load conditions with every run (CPU and free memory, and anything heavy that was running). No
-checkpoint claims a quiet host unless it was one.
+### What a checkpoint measures
 
-**Measurements**, on the same commit, in this order:
+A checkpoint has three parts. Part A is new for the Rust CLI program. Parts B and C are the
+repository's existing harnesses, run unchanged so their history stays comparable.
 
-1. **Startup.** `vlab --version` for each implementation, against `git --version` and a bare
-   runtime launch. Take 31 samples each after 3 warm-up runs, and report the median and p95.
-2. **Whole commands on a real clone.**
-   - Use `scripts/measure-real-repository.mjs` on a `--no-local` clone of this repository with
-     notes and `refs/vcs-lab/*` fetched. See `docs/testing.md`, "Measuring a real repository".
-   - Clone to a short path under `%TEMP%`, because resolution refs need path headroom on Windows.
-   - Use the controlled environment: unset `GIT_CONFIG_COUNT`, `GIT_CONFIG_KEY_*` and
-     `GIT_CONFIG_VALUE_*` if a launcher injects them.
-   - From checkpoint 1 on, run once per implementation with `VLAB_CLI` selecting it
-     ([#140](https://github.com/jwh3times/vcs-lab/issues/140)).
-3. **Benchmark phases.** `npm run test:benchmark` with `VLAB_BENCHMARK_HOST=lab-windows-a`. It
-   reports each phase against the plain-Git equivalent, with process counts.
+| Part | Tool | Question it answers |
+| --- | --- | --- |
+| **A. Whole-command benchmark** | `scripts/perf-checkpoint.mjs` | How long does each `vlab` command take end to end, per implementation, against the plain-Git work it replaces? |
+| **B. Phase benchmark** | `npm run test:benchmark` (`scripts/benchmark-regression.mjs`) | Did any in-process phase or Git process count regress against the committed `lab-windows-a` baseline? What is each phase's ratio to plain Git with startup excluded (the 110% criterion)? |
+| **C. Engine comparison on a real clone** | `scripts/measure-real-repository.mjs` | Do the Git and native read engines give identical results, and what do native reads save, per phase and per whole command? |
 
-**Recording.**
-- Add a section below for the checkpoint, headed with its number, the date, and the exact commits.
-- Include the tables, the load conditions, and the findings.
-- Post the raw JSON on #151.
-- For every regression, file an optimization issue that carries the measurement and a suspected
-  cause, and link it in the checkpoint's findings.
+#### Part A in detail
+
+Part A times **complete processes**: wall time from spawn to exit, measured by the parent, so
+startup, module loading, the work, and output are all included. That is the number a user feels,
+and the number a native CLI changes most.
+
+- **Implementations.** `js` (`node bin/vlab.js` from the checkout under test) is always measured.
+  Each Rust build is added with `--impl rust=<path to vlab executable>`, and any number can be
+  compared in one run.
+- **Floors.** Where a plain-Git equivalent exists, the same work is timed as a raw `git`
+  invocation (the "Git floor"). `--version` is also compared with a bare runtime launch
+  (`node -e 0`). Floors approximate "the Git work this command does" and are labeled with their
+  exact command in the evidence; they are not claims of equivalence.
+- **Interleaving.** For every measurement, each side (each implementation and each floor) runs
+  3 untimed warm-ups, then 21 timed samples, interleaved. The starting side rotates each round, so
+  no side always runs first and drift in host load spreads evenly.
+- **Git process counts.** One extra traced run (`VLAB_TRACE=1`) per command and implementation
+  counts the Git processes launched: the `(new process)` and `(new persistent process)` trace
+  lines. A Rust CLI must print the same trace lines for this to work (#141).
+- **Equality.** Every read marked deterministic is hashed on every sample. The run fails if a read
+  prints different bytes between samples, between the Git and native engines, or between
+  implementations. `doctor` is excluded because it prints timings.
+- **Exit status.** A read may legitimately exit non-zero to report findings (`audit identity` does
+  on the scale fixture), and the status is recorded. It must be the same on every sample. A
+  changing status, such as a crash, stops the run. Every write and every floor must exit 0.
+- **Engines.** Reads run twice: `VLAB_ENGINE=git` and `VLAB_ENGINE=native`. Native is skipped, and
+  the skip recorded, when no binding is built. Writes run under default settings, and the two
+  forecast engines are measured as separate commands.
+- **Environment.** Every child gets the same controlled environment:
+  - `GIT_CONFIG_NOSYSTEM=1`;
+  - a generated global Git configuration (fixed identity, `core.autocrlf=false`);
+  - `GIT_TERMINAL_PROMPT=0`;
+  - fixed author and committer dates;
+  - no `VLAB_*` variables and no launcher-injected `GIT_CONFIG_COUNT` / `GIT_CONFIG_KEY_*` /
+    `GIT_CONFIG_VALUE_*`, which the native binding refuses.
+
+  The user's own Git configuration never reaches a measured command.
+
+**Fixtures.** They are built fresh by the script on every run and deleted afterwards (keep them
+with `--keep`):
+
+| Fixture | Contents | Pinning |
+| --- | --- | --- |
+| `real` | A `--no-local` clone of this repository with `refs/notes/vcs-lab` and `refs/vcs-lab/*`, detached | `--real-rev` (default `v0.18.0`) and `--real-notes` (default `4089785`, the notes at the v0.18.0 release). The retention ref comes from the local source and its SHA is recorded |
+| `scale` | The synthetic fixture from `src/scale-benchmark.js` with the committed profile in `benchmarks/baseline.json` (`reduced-local-v3`: 100 commits, 4 linked workspaces, 60 causal notes, 12 resolutions, 600 files) | The profile is versioned in the repository. This is the only fixture with a **populated resolution catalog** |
+| `template` | A deterministic repository: 35 commits over five areas, one compact landing (receipts and carried provenance), a `feature` branch of 4 `vlab commit`s diverged from `main` by 3 commits, and a 12-section Markdown spec | Built by the script with fixed dates. Commit IDs differ run to run only through Change-Ids |
+
+**Commands measured:**
+
+| Suite | Fixture | Command | Git floor |
+| --- | --- | --- | --- |
+| startup | — | `--version` | `git --version`; bare `node -e 0` |
+| startup | — | `--help` | — |
+| reads | real, scale | `receipts --json` | `git notes --ref=vcs-lab list` |
+| reads | real, scale | `provenance --all --json` | `git notes --ref=vcs-lab list` |
+| reads | real, scale | `resolve list --json` | `git for-each-ref refs/vcs-lab/resolutions/` |
+| reads | real, scale | `metadata status --json` | — |
+| reads | real, scale | `metadata validate --json` | — |
+| reads | real, scale | `audit identity --json` | — |
+| reads | real, scale | `graph` | `git log --graph --oneline --all` |
+| reads | real | `capabilities --json` | — |
+| reads | real | `doctor --json` (not deterministic) | — |
+| reads | scale | `workspace list` | `git worktree list --porcelain` |
+| reads | template | `merge-plan feature --json` | `git log --oneline main..feature` |
+| reads | template | `rebase-plan main feature --json` | `git log --oneline feature..main` |
+| reads | template | `proof-bundle feature` | — |
+| writes | template copy | `commit` (a staged file) | `git commit` |
+| writes | template copy | `merge feature --compact` | `git merge --no-ff feature` |
+| writes | template copy | `cherry-pick <feature tip>` | `git cherry-pick` |
+| writes | template copy | `forecast feature --json`, worktree engine | `git merge-tree --write-tree main feature` |
+| writes | template copy | `forecast feature --json`, merge-tree engine | `git merge-tree --write-tree main feature` |
+| writes | template copy | `reconcile feature --json` | `git merge --no-ff feature` |
+| writes | template copy | `rebase main --json`, from `feature` | `git rebase main` |
+| writes | template copy | `workspace create bench-ws --json` | `git worktree add -b bench-ws` |
+| writes | template copy | `metadata export ../bench-export --json` | — |
+| writes | template copy | `spec index specs/design.md --json` | — |
+
+Each write sample and each floor sample runs in its own fresh copy of the template. Copying,
+per-command setup (staging a file, switching to `feature`) and cleanup are outside the timed
+region.
+
+### 1. Prepare the host
+
+The reference host is `lab-windows-a` (see [Benchmark host baselines](Benchmark-host-baselines)).
+Other hosts may run the procedure, but their results are reported separately and never compared
+with `lab-windows-a` figures.
+
+1. Plug the machine into power and select the **Balanced** or **High performance** power plan.
+   Use the same plan as the previous checkpoint and record which.
+2. Close games, streaming and capture tools, virtual machines, other test suites, and anything else
+   that keeps a CPU busy. Check that no other agent session is running `npm test` or a benchmark.
+   Two runs in one `%TEMP%` interfere with each other.
+3. Run from a checkout **outside** any synced folder (OneDrive, Proton Drive, Dropbox). The
+   fixtures live under `%TEMP%`, which must not be synced either.
+4. Leave Windows Defender as it is, but record whether real-time protection is on:
+   `Get-MpComputerStatus | Select RealTimeProtectionEnabled`. It affects process start time, and
+   turning it off would measure a machine no user has.
+5. Wait for the machine to settle, about two minutes after closing things. The script samples
+   load from the kernel's CPU counters without spawning anything: five one-second readings, with
+   the median as the figure and the maximum recorded beside it. It refuses to start when the
+   median is above 30% (`--max-cpu`). Only use `--allow-noisy` when a noisy
+   measurement is better than none, and say so in the section.
+
+### 2. Prepare the checkout
+
+1. Check out the exact commit under test, in a clean tree:
+
+   ```bash
+   git switch --detach <commit>
+   git status --porcelain   # must print nothing
+   ```
+
+2. Check the toolchain and record the versions: `node --version` (Node 20 or later), `git --version`
+   (2.49 or later, so the merge-tree forecast engine is measured), and `rustc --version` (the
+   pinned toolchain).
+3. Build the native binding so reads are measured on both engines:
+
+   ```bash
+   npm run build:native
+   ```
+
+4. From checkpoint 1 on, build the Rust CLI in release mode at the same commit, following its
+   crate's instructions (#141). Note the path to the `vlab` executable.
+
+### 3. Run Part A
+
+Run from the checkout root, in Git Bash or PowerShell. Choose new output files outside the
+checkout:
+
+```bash
+node scripts/perf-checkpoint.mjs \
+  --host lab-windows-a \
+  --checkpoint <n> \
+  --output <outside-the-checkout>/perf-checkpoint-<n>.json \
+  --markdown <outside-the-checkout>/perf-checkpoint-<n>.md \
+  [--impl rust=<path-to-vlab-executable>] \
+  [--note "<anything unusual about the host>"]
+```
+
+- **Expected:** progress lines on stderr, one per command, then `wrote … N measurements in … s`,
+  and exit 0. A full run with one implementation took 17 minutes on `lab-windows-a` at
+  checkpoint 0 (84 measurements), including fixture setup. Each added implementation adds
+  roughly a third.
+- **Exit 1 with "equality problems":** a deterministic read printed different bytes. That is a
+  finding. Keep the output files and report it on #151; do not rerun until it is understood.
+- Keep the defaults: 21 samples and 3 warm-ups. Fewer samples are allowed only for a smoke run,
+  which is never recorded as a checkpoint.
+
+### 4. Run Part B
+
+```bash
+VLAB_BENCHMARK_HOST=lab-windows-a npm run test:benchmark > <outside>/benchmark-<n>.log
+```
+
+- **Expected:** `Benchmark regression check using hosts.lab-windows-a`, then per-phase lines and
+  the "Work against the plain-Git equivalent" table.
+- A reported regression is recorded, not acted on here. The committed baseline is re-recorded
+  only through the process in `docs/testing.md`, never to make a checkpoint pass.
+
+### 5. Run Part C
+
+```bash
+git clone --no-local <this checkout> <short-temp-path>/vlab-real
+git -C <short-temp-path>/vlab-real fetch origin 'refs/notes/*:refs/notes/*' '+refs/vcs-lab/*:refs/vcs-lab/*'
+git -C <short-temp-path>/vlab-real switch --detach <same --real-rev as Part A>
+git -C <short-temp-path>/vlab-real update-ref refs/notes/vcs-lab <same --real-notes as Part A>
+env -u GIT_CONFIG_COUNT -u GIT_CONFIG_KEY_0 -u GIT_CONFIG_KEY_1 -u GIT_CONFIG_VALUE_0 -u GIT_CONFIG_VALUE_1 \
+  node scripts/measure-real-repository.mjs --repo <short-temp-path>/vlab-real --host lab-windows-a \
+  --output <outside>/real-<n>.json
+```
+
+- Use a short path such as `%TEMP%\vlab-real`, because resolution refs need Windows path headroom.
+- Omit the `env -u …` prefix when no launcher injects those variables.
+- Delete the clone afterwards.
+- **Expected:** "identical domain and CLI results across engines" for every phase, and exit 0.
+
+### 6. Check the run is valid
+
+A checkpoint is recorded only if all of these hold:
+
+- Part A exited 0: no equality problems, and every write and floor succeeded.
+- Part A's `noisy` is `false`, or the section says why a noisy run was accepted.
+- Part C reports identical results across engines.
+- `git status --porcelain` in the checkout is still empty.
+- No `vlab-perf-*`, `vcs-lab-scale-benchmark-*` or `vlab-real` directory is left in `%TEMP%`,
+  unless `--keep` was used deliberately.
+
+### 7. Record the checkpoint
+
+1. Paste Part A's `--markdown` output into this page as a new section under **Checkpoints
+   recorded**, newest first. Add:
+   - Part B's plain-Git ratio table and its regression verdict;
+   - Part C's per-phase table;
+   - the power plan and Defender state;
+   - **Findings**: what changed since the previous checkpoint and why, as far as it is known.
+2. Post the raw evidence on [#151](https://github.com/jwh3times/vcs-lab/issues/151), one comment
+   per file:
+   - the Part A JSON;
+   - the Part B log's tables;
+   - the Part C JSON.
+
+   GitHub comments are limited to 65,536 characters. If a file is larger, split it by suite
+   (startup, reads, writes) across consecutive comments, each labeled "part k of n". Never commit
+   evidence to the repository.
+3. Update the checkpoint's row in the table at the top of this page.
+
+### 8. Act on the results, without gating
+
+- **Slower than the JavaScript CLI.** For any command where a Rust implementation's median is
+  higher than `js`'s (Part A lists these under "Slower than the JavaScript CLI"), and the gap is
+  larger than both sides' IQRs, file an optimization issue:
+  - title: `perf: <command> is slower in the Rust CLI than the JavaScript CLI (checkpoint <n>)`;
+  - body: the two medians and p90s, the Git process counts on both sides, the fixture, the
+    suspected cause, and a link to this checkpoint;
+  - labels: `enhancement`; board: Area *Native core and performance*, Gate *Nothing — ready to
+    work*.
+
+  Link the issue from the checkpoint's Findings.
+- **More Git processes than `js`.** Same treatment. Process counts are reported, not part of
+  parity (ADR-0037).
+- **Faster.** Record it. No action.
+
+**Never** revert, pause, or hold a port because of a result (ADR-0037, decision 7).
+
+### Comparing checkpoints
+
+- **Only compare like with like:** the same host, the same power plan, the same harness
+  (`scriptSha256` in the evidence), and the same fixture pins. If the harness changes, re-run the
+  JavaScript baseline with the new harness first, and mark the old figures as not comparable.
+- **Read medians first**, then p90 for tail behavior. A difference smaller than the larger of the
+  two IQRs is within noise on this host.
+- **Report ratios against the Git floor** alongside milliseconds. Ratios survive changes in host
+  load better than absolute times do.
+- Whole-command times (Part A) include startup. Part B's ratios exclude it. Quote the right one for
+  the claim being made.
+
+### Changing this procedure
+
+The harness is versioned with the repository. A change to its commands, fixtures, statistics, or
+environment is a pull request that:
+- updates this page's command and fixture tables;
+- states whether earlier checkpoints stay comparable;
+- if they do not, records a fresh JavaScript baseline under the new harness, as checkpoint 0 was.
 
 ---
 
-## Checkpoint 0: the JavaScript CLI baseline (2026-09-27)
+## Checkpoints recorded
 
-Measured on `lab-windows-a` with Node v26.4.0 and Git 2.55.0.windows.3, while no game or test suite
-was running.
+### Checkpoint 0: the JavaScript CLI baseline (2026-09-27)
 
-### Startup
+Measured with this procedure at `c224405` (v0.18.0 plus the harness), in a clean checkout. Host conditions: the **Balanced** power plan, Defender real-time protection **on**, and background load from Orca, Claude Code sessions and SimHub. No game or suite was running. An ad-hoc baseline recorded earlier the same day, before this procedure existed, is superseded and kept in this page's history.
 
-This was measured at `f3ff1b4`, with no source changes since v0.18.0 (`5e4523b`). CPU was at
-14–18% and 11.6 GiB of memory was free.
+- **Host:** `lab-windows-a`, AMD Ryzen 7 5800X3D 8-Core Processor, 16 logical CPUs, 32 GiB, Windows_NT 10.0.26200
+- **Versions:** Node v26.4.0, git version 2.55.0.windows.3. Source `c224405`, harness `2131c6c1abbe`
+- **Implementations:** `js` (vcs-lab 0.18.0)
+- **Native binding:** available (`3ad6a6fbdf8f`)
+- **Sampling:** 21 timed samples after 3 warm-ups, interleaved across sides. Whole-process wall time
+- **Load:** start 14% CPU (max 22%) / 13.2 GiB free; after fixtures 26% CPU (max 34%) / 12.1 GiB free; end 19% CPU (max 22%) / 13.4 GiB free. Note: Balanced power plan; Defender real-time protection on; background: Orca, Claude Code sessions, SimHub
+- **Fixtures:** `template`: deterministic repository: 32 commits on main (52 across all refs, including notes), one compact landing with receipts and carried provenance, a feature branch of 4 vlab commits diverged by 3, a 12-section Markdown spec (52 commits); `real`: --no-local clone of this repository at v0.18.0 with refs/notes/vcs-lab pinned to 4089785 and refs/vcs-lab/* from the source (237 commits); `scale`: synthetic scale fixture, profile reduced-local-v3: 100 commits, 4 workspaces, 60 causal notes, 12 resolutions, 600 files
+- **Equality:** every deterministic read printed identical bytes across samples, engines and implementations
+- **Duration:** 1030 s
 
-| Command | Median | p95 |
-| --- | ---: | ---: |
-| `vlab --version` (`node bin/vlab.js`) | **99.2 ms** | 107.7 ms |
-| `node -e 0`, a bare Node launch | 35.6 ms | 41.8 ms |
-| `git --version` | 16.4 ms | 19.7 ms |
+#### Part A: Startup
 
-About **64 ms** of every command is the JavaScript CLI loading its modules before it does any work,
-on top of 36 ms of Node itself. This is the fixed cost a native binary is expected to remove. For
-scale, the whole of `git --version` is 16 ms.
+| Fixture | Command | Engine | js median (p90) | Git floor | js / floor | js Git processes |
+| --- | --- | --- | ---: | ---: | ---: | ---: |
+| template | `--version` | default | 108.5 (120.2) | 26.2; bare Node 44.9 | 414% | 0 |
+| template | `--help` | default | 105.2 (109.0) | — | — | 0 |
 
-### Whole commands on a real clone
+#### Part A: Reads
 
-The clone was of this repository at `ccd9b9b`, carrying #134's change (the source matches
-`0fe6421`). It has 233 commits, 388 files, 144 accepted records, and **no resolutions**, so the
-resolution catalog measures only its empty path. The environment was controlled. CPU was at about
-26% and 2.3 GiB of memory was free, so treat these as indicative. Raw samples are on
-[#42](https://github.com/jwh3times/vcs-lab/issues/42).
+| Fixture | Command | Engine | js median (p90) | Git floor | js / floor | js Git processes |
+| --- | --- | --- | ---: | ---: | ---: | ---: |
+| real | `receipts --json` | git | 194.1 (217.7) | 29.4 | 660% | 2 |
+| real | `receipts --json` | native | 123.7 (140.0) | 28.5 | 434% | 0 |
+| real | `provenance --all --json` | git | 3297.2 (3368.8) | 27.0 | 12194% | 101 |
+| real | `provenance --all --json` | native | 3195.3 (3484.4) | 27.4 | 11640% | 99 |
+| real | `resolve list --json` | git | 136.8 (152.1) | 26.3 | 519% | 1 |
+| real | `resolve list --json` | native | 110.9 (127.0) | 26.9 | 412% | 0 |
+| real | `metadata status --json` | git | 464.3 (554.6) | — | — | 10 |
+| real | `metadata status --json` | native | 257.3 (272.6) | — | — | 3 |
+| real | `metadata validate --json` | git | 468.4 (513.9) | — | — | 10 |
+| real | `metadata validate --json` | native | 256.4 (273.8) | — | — | 3 |
+| real | `audit identity --json` | git | 262.8 (278.7) | — | — | 4 |
+| real | `audit identity --json` | native | 165.8 (169.2) | — | — | 1 |
+| real | `graph` | git | 223.3 (239.4) | 43.0 | 519% | 3 |
+| real | `graph` | native | 165.1 (168.6) | 42.5 | 388% | 1 |
+| scale | `receipts --json` | git | 188.0 (204.8) | 27.1 | 695% | 2 |
+| scale | `receipts --json` | native | 151.5 (166.7) | 27.8 | 544% | 0 |
+| scale | `provenance --all --json` | git | 220.7 (254.3) | 27.2 | 811% | 3 |
+| scale | `provenance --all --json` | native | 182.5 (187.7) | 27.2 | 670% | 1 |
+| scale | `resolve list --json` | git | 257.9 (282.8) | 29.9 | 864% | 3 |
+| scale | `resolve list --json` | native | 164.1 (168.7) | 30.3 | 541% | 0 |
+| scale | `metadata status --json` | git | 605.4 (620.3) | — | — | 14 |
+| scale | `metadata status --json` | native | 402.0 (441.9) | — | — | 3 |
+| scale | `metadata validate --json` | git | 609.2 (631.2) | — | — | 14 |
+| scale | `metadata validate --json` | native | 403.8 (434.2) | — | — | 3 |
+| scale | `audit identity --json` (exits 1) | git | 288.7 (295.1) | — | — | 4 |
+| scale | `audit identity --json` (exits 1) | native | 224.2 (238.9) | — | — | 1 |
+| scale | `graph` | git | 253.4 (265.4) | 71.1 | 357% | 3 |
+| scale | `graph` | native | 202.4 (212.9) | 69.7 | 290% | 1 |
+| real | `capabilities --json` | git | 172.6 (186.3) | — | — | 2 |
+| real | `capabilities --json` | native | 151.6 (164.8) | — | — | 1 |
+| real | `doctor --json` | git | 165.6 (185.6) | — | — | 2 |
+| real | `doctor --json` | native | 136.5 (142.9) | — | — | 1 |
+| scale | `workspace list` | git | 357.4 (377.2) | 30.4 | 1175% | 5 |
+| scale | `workspace list` | native | 315.4 (331.4) | 30.5 | 1033% | 4 |
+| template | `merge-plan feature --json` | git | 451.3 (464.0) | 30.1 | 1498% | 9 |
+| template | `merge-plan feature --json` | native | 402.9 (415.3) | 30.4 | 1323% | 7 |
+| template | `rebase-plan main feature --json` | git | 504.3 (550.8) | 30.1 | 1673% | 10 |
+| template | `rebase-plan main feature --json` | native | 437.4 (451.3) | 30.3 | 1445% | 8 |
+| template | `proof-bundle feature` | git | 1006.3 (1069.3) | — | — | 26 |
+| template | `proof-bundle feature` | native | 736.1 (761.8) | — | — | 15 |
 
-| Phase | Git engine, phase median | Native reads, phase median | Whole CLI, Git engine | Whole CLI, native reads | Git processes, Git / native |
-| --- | ---: | ---: | ---: | ---: | --- |
-| `noteCatalog` (`receipts`) | 96.1 ms | 61.2 ms | 238.6 ms | 196.4 ms | 2 / 0 |
-| `resolutionCatalog` (`resolve list`) | 35.5 ms | 36.9 ms | 150.0 ms | 148.7 ms | 1 / 0 |
-| `metadataStatus` (`metadata status`) | 426.1 ms | 214.3 ms | 536.8 ms | 325.7 ms | 10 / 3 |
+#### Part A: Writes
 
-The raw-Git floor for the resolution catalog was 36.2 ms. The whole-command column is what the Rust
-CLI changes most. Whole-command time minus phase time is roughly 110–140 ms per command here, most
-of it startup and module loading.
+| Fixture | Command | Engine | js median (p90) | Git floor | js / floor | js Git processes |
+| --- | --- | --- | ---: | ---: | ---: | ---: |
+| template | `commit` | default | 618.0 (642.3) | 67.0 | 923% | 15 |
+| template | `merge --compact feature` | default | 1455.7 (1529.3) | 102.5 | 1420% | 40 |
+| template | `cherry-pick <feature tip>` | default | 1245.2 (1342.7) | 56.0 | 2223% | 35 |
+| template | `forecast feature (worktree engine)` | default | 939.4 (1007.3) | 34.8 | 2703% | 18 |
+| template | `forecast feature (merge-tree engine)` | default | 665.0 (717.6) | 34.6 | 1924% | 12 |
+| template | `reconcile feature` | default | 3491.3 (3793.7) | 102.7 | 3399% | 101 |
+| template | `rebase main (from feature)` | default | 3730.4 (4081.4) | 177.8 | 2099% | 110 |
+| template | `workspace create` | default | 291.5 (305.4) | 104.3 | 279% | 3 |
+| template | `metadata export` | default | 1272.6 (1342.9) | — | — | 34 |
+| template | `spec index specs/design.md` | default | 174.6 (183.0) | — | — | 2 |
 
-### Benchmark phases against the raw-Git floor
+#### Part B: Phase benchmark (`npm run test:benchmark`)
 
-This is the v0.18.0 release-gate run on the candidate `745b74c`, compared against the
-`hosts.lab-windows-a` baseline of 2026-09-19. There was no regression, and every process count was
-unchanged. CPU was at 7–28% and 12 GiB of memory was free. Node startup is excluded from both
-sides.
+This is a regression check against `hosts.lab-windows-a` (the 2026-09-19 baseline). The verdict is
+**no regression**: every process count is unchanged (for example forecast worktree-ordinary 63,
+merge-tree-session 9, publication 139), and every median is within tolerance. Node startup is
+excluded from both sides:
 
 | Phase | vlab | Plain Git | Ratio | Processes, vlab / Git |
 | --- | ---: | ---: | ---: | --- |
-| `history` | 36.86 ms | 38.23 ms | 96% | 1 / 1 |
-| `gitWorktrees` | 33.42 ms | 38.04 ms | 88% | 1 / 1 |
-| `workspaceStatus` | 156.86 ms | 136.63 ms | 115% | 4 / 4 |
-| `noteCatalog` | 85.76 ms | 75.24 ms | 114% | 2 / 2 |
-| `resolutionCatalog` | 104.06 ms | 61.61 ms | 169% | 2 / 2 |
-| `metadataStatus` | 391.76 ms | 206.82 ms | 189% | 9 / 6 |
-| `workspaceCreate` | 448.01 ms | 414.05 ms | 108% | 2 / 1 |
-| `workspaceCreateCone` | 231.41 ms | 177.65 ms | 130% | 4 / 3 |
+| `history` | 42.20 ms | 36.47 ms | 116% | 1 / 1 |
+| `gitWorktrees` | 30.84 ms | 36.04 ms | 86% | 1 / 1 |
+| `workspaceStatus` | 185.62 ms | 150.56 ms | 123% | 4 / 4 |
+| `noteCatalog` | 86.65 ms | 71.76 ms | 121% | 2 / 2 |
+| `resolutionCatalog` | 112.51 ms | 59.74 ms | 188% | 2 / 2 |
+| `metadataStatus` | 385.22 ms | 204.38 ms | 188% | 9 / 6 |
+| `workspaceCreate` | 431.10 ms | 389.48 ms | 111% | 2 / 1 |
+| `workspaceCreateCone` | 240.30 ms | 185.25 ms | 130% | 4 / 3 |
 
-`workspaceRegistry` (0.36 ms) has no plain-Git equivalent. Forecast totals were: worktree
-(ordinary) 2,248 ms and 63 processes; worktree with the session 1,101 ms and 23 processes;
-merge-tree with the session 429 ms and 9 processes.
+Forecast totals were: worktree (ordinary) 2,417 ms; worktree with the session 1,250 ms; merge-tree
+with the session 446 ms. `workspaceRegistry` (0.31 ms) has no plain-Git equivalent.
 
-### Findings
+#### Part C: Engine comparison on the real clone (`scripts/measure-real-repository.mjs`)
 
-- **Startup dominates short commands.** 99 ms of `vlab --version` compares with 16 ms of
-  `git --version`. A command whose domain work takes 37 ms runs for 149 ms end to end.
-- **The ratios above exclude startup.** At checkpoint 2 and later, the report shows them both with
-  and without startup, because a native CLI makes the whole command the honest comparison.
-- **Optimization issues:** none yet. Checkpoint 0 is the reference, not a result to act on.
+The clone is at `v0.18.0` with notes `4089785` (146 accepted records, no resolutions), in the controlled environment. The Git and native engines gave **identical domain and CLI results**, and the repository was unchanged. Times are median / p95 (the maximum of nine samples):
+
+| Phase | Git engine, phase | Native, phase | Raw-Git floor | Git engine, whole CLI | Native, whole CLI | Git processes, Git / native |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| `noteCatalog` | 75.9 / 146.8 | 42.9 / 65.6 | — | 167.5 / 188.0 | 142.2 / 147.7 | 2 / 0 |
+| `resolutionCatalog` | 31.4 / 45.6 | 32.1 / 46.7 | 31.1 / 48.4 | 138.1 / 160.8 | 130.7 / 143.6 | 1 / 0 |
+| `metadataStatus` | 372.6 / 423.3 | 193.8 / 202.6 | — | 473.3 / 495.9 | 284.7 / 307.7 | 10 / 3 |
+
+#### Findings
+
+- **Startup is the first cost the Rust CLI removes.** `vlab --version` takes 108.5 ms, against
+  26.2 ms for `git --version` and 44.9 ms for a bare `node -e 0`. About 64 ms of that is the
+  JavaScript CLI loading its modules before any work. Every read in Part A pays it: their Git
+  floors are 26–30 ms, while they take 110–260 ms.
+- **The slowest commands are slow because of process count, not computation.**
+  - `reconcile` takes 3.5 s with 101 Git processes, and `rebase` 3.7 s with 110, both on the small
+    template repository. `merge --compact` launches 40, `cherry-pick` 35, and `metadata export`
+    34.
+  - At roughly 35 ms per Git process on this host, process count explains most of that time. A
+    port that keeps the same process discipline keeps those costs. Batching them, which ADR-0037
+    now allows because process counts are reported rather than part of parity, is the largest
+    optimization available.
+- **`provenance --all --json` is the single worst read.** On the real clone (237 commits) it takes
+  **3.3 s and launches 101 Git processes**, and 99 even with native reads, roughly one per commit.
+  On the 100-commit scale fixture it takes 221 ms with 3 processes, so the cost follows the notes
+  and commits it reads, not history depth alone. It is the first optimization target when #144
+  ports it.
+- **Native reads already pay off end to end.** `metadata status` drops from 464 ms to 257 ms on
+  the real clone. `resolve list` on the populated scale catalog drops from 258 ms to 164 ms, and
+  `proof-bundle` from 1,006 ms to 736 ms.
+- **The scale fixture's `audit identity` exits 1** by design: its synthetic actors trigger
+  findings. The status is recorded and stable across samples.
+- **Optimization issues:** none filed. Checkpoint 0 is the reference; the findings above are
+  where a Rust implementation's optimizations should start.
