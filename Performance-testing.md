@@ -278,6 +278,47 @@ A checkpoint is recorded only if all of these hold:
 - Whole-command times (Part A) include startup. Part B's ratios exclude it. Quote the right one for
   the claim being made.
 
+### The CI companion: hosted runners
+
+[`.github/workflows/perf.yml`](https://github.com/jwh3times/vcs-lab/blob/main/.github/workflows/perf.yml)
+runs Part A on GitHub-hosted **Windows and Ubuntu** runners, with the Rust CLI added automatically
+once the workspace builds a `vlab` binary. It runs on these triggers:
+
+- **Manual dispatch** (Actions → *perf* → *Run workflow*), with inputs for the sample count (at
+  least 5, default 11) and the suites;
+- **weekly on `main`**, on Mondays at 06:17 UTC;
+- **pull requests** touching `native/`, `scripts/perf-checkpoint.mjs`, or the workflow.
+
+**What a hosted run can and cannot tell you.** The runners are shared virtual machines, and their
+hardware can differ from run to run. So:
+
+| Trust across runs | Trust within one run only | Do not use |
+| --- | --- | --- |
+| Byte equality, exit status, Git process counts (per platform; see below) | Rust against JavaScript, native against Git engine, each command against its Git floor (as ratios) | Absolute milliseconds, or comparisons between two hosted runs |
+
+**Process counts are exact per platform.** This was verified on the first hosted run
+([36327659099](https://github.com/jwh3times/vcs-lab/actions/runs/36327659099)).
+- The hosted Windows runner matched checkpoint 0 on `lab-windows-a` on **all 52** JavaScript CLI
+  counts, on different hardware under unknown load.
+- Ubuntu launches more processes for 16 commands, for example `metadata status` 13 instead of 10,
+  and `merge-plan` 13 instead of 9. That is by design: the Git object session (ADR-0009) is on by
+  default only on Windows.
+- So compare counts between runs on the **same platform**, never across platforms.
+
+The hosted run **complements** a checkpoint; it does not replace one. A checkpoint's timings always
+come from the reference host through steps 1–7.
+
+**Where the output goes.**
+- The run's page shows the Markdown summary.
+- The JSON evidence is the `perf-<os>-<sha>` artifact, kept for 90 days.
+- To cite a hosted run in a checkpoint's Findings, link the run and quote its ratios and process
+  counts, not its milliseconds.
+
+**When it fails.** It fails only when the harness cannot measure: a command failed, or a
+deterministic read printed different bytes. Timings never fail it. Treat a failure like a Part A
+exit 1: open the run, read the error, and report it on #151. A process count that changes between
+two hosted runs is worth an issue, because counts do not depend on load.
+
 ### Changing this procedure
 
 The harness is versioned with the repository. A change to its commands, fixtures, statistics, or
