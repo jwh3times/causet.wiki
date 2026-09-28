@@ -1,139 +1,142 @@
-# Set up npm publishing for vlab
+# Set up npm publishing for causet
 
 Procedure for [issue #139](https://github.com/jwh3times/vcs-lab/issues/139). The issue is the
 record of ownership, status and completion evidence; this page is the execution instruction.
 
-**Owner role:** whoever will own the npm packages, normally the repository owner (`jwh3times`).
-npm accounts, two-factor authentication and package ownership belong to a person, so no agent can
-do this.
+**Owner role:** the repository owner (`jwh3times`), who owns the npm account and the `holland-vip`
+organization. npm accounts, two-factor authentication, organizations and first publishes belong
+to a person, so no agent can do these steps.
 
-**Why:** the [standalone Rust CLI program](https://github.com/jwh3times/vcs-lab/issues/136) ends
-with `vlab` installed through `npm install -g`, published from CI in
-[#150](https://github.com/jwh3times/vcs-lab/issues/150). CI publishes through npm's
-**trusted publishing**, using GitHub's OIDC identity, so no long-lived npm token is ever stored as a
-repository secret. npm attaches provenance attestations to trusted publishes automatically.
+**What is being set up** ([ADR-0038](https://github.com/jwh3times/vcs-lab/blob/main/docs/adr/0038-deliver-the-rust-cli-through-per-platform-npm-packages-linked-without-node.md) §4 and its 2026-09-28 amendment):
 
-**When:** the **names are already decided** (`causet`, the `@causet/` scope, command `cst`; owner
-decision 2026-09-27, ADR-0038 §4). Steps 1–3, the account, the organization and the placeholder
-publish of **`causet` and the first-release platform packages**, can and should be done **now**:
-a name is only ours once it is published, and it is permanent. Step 4, trusted publishing, waits
-for #150's workflow filename.
+| Package | Scope | Contains | First published |
+| --- | --- | --- | --- |
+| `causet` | unscoped | The CLI (`cst`, with `vlab` as an alias). Today the JavaScript implementation; later the platform binaries through `optionalDependencies` | **Step 3**, by hand, from the v0.19.0 release tarball |
+| `@holland-vip/causet-win32-x64`, `@holland-vip/causet-linux-x64-gnu`; later `-linux-arm64-gnu`, `-win32-arm64`, `-linux-x64-musl`, `-darwin-arm64`, `-darwin-x64` | `@holland-vip/` (moves to `@causet/` if that organization is ever obtained) | One prebuilt `cst` executable each | **Step 4**, by hand, once from #150's CI artifacts |
+
+**Do not publish placeholders.** npm's [dispute policy](https://docs.npmjs.com/policies/disputes)
+says: "It is against npm's Terms of Use to publish a package, register a username or an
+organization name simply for the purposes of reserving it for future use."
+- Every first publish here is a real, working package.
+- The scoped platform names need no early claim, because only `holland-vip` can publish under
+  `@holland-vip/`.
 
 ## Prerequisites
 
-- A browser, and an email address for the npm account.
-- An authenticator app or security key for npm two-factor authentication.
-- Node.js 22.14 or later and npm 11.5.1 or later, for the one manual publish in Step 3. Check with
-  `node --version` and `npm --version`; upgrade npm with `npm install -g npm@latest`.
-- From the accepted #138 ADR:
-  - the **main package name**;
-  - the **scope** (for example `@<scope>`), if platform packages are scoped;
-  - the **platform package names**;
-  - the **release workflow filename** under `.github/workflows/`.
-
-  Copy these into the table below before starting.
-
-| Value from #138 | Fill in |
-| --- | --- |
-| Main package name | `causet` (owner decision, 2026-09-27) |
-| Scope / organization | `causet` (packages `@causet/…`); fallback: unscoped names |
-| Platform package names | `@causet/cli-win32-x64`, `@causet/cli-linux-x64-gnu` for the first release; later `@causet/cli-linux-arm64-gnu`, `@causet/cli-win32-arm64`, `@causet/cli-linux-x64-musl`, `@causet/cli-darwin-arm64`, `@causet/cli-darwin-x64` (exact list per the accepted ADR-0038) |
-| Release workflow file | `<workflow>.yml` (named by #150) |
-| GitHub environment (optional) | `<environment>` (or "none") |
+- An npm account with two-factor authentication, set to **authorization and writes**
+  (avatar → **Account** → **Two-Factor Authentication**).
+- The npm organization `holland-vip`, with your account as owner.
+- Node.js 22.14 or later and npm 11.5.1 or later on the machine you publish from. Check with
+  `node --version` and `npm --version`; upgrade with `npm install -g npm@latest`.
+- For step 3: the `causet-0.19.0.tgz` file the agent prepares from the tagged v0.19.0 release, and
+  names on #139, with its SHA-256.
+- For step 4: #150 merged, and its release workflow's platform tarballs available as CI
+  artifacts.
 
 ## Steps
 
-### Step 1: account and two-factor authentication
+### Step 1: sign in
 
-1. Sign in at <https://www.npmjs.com/login>, or create an account at
-   <https://www.npmjs.com/signup>.
-2. Open your avatar → **Account** → **Two-Factor Authentication** → **Enable 2FA**. Choose
-   **Authorization and writes**.
-   - **Expected:** the Account page shows two-factor authentication as enabled for
-     authorization and writes.
+1. Run `npm login`. It opens a browser to authenticate.
+2. Run `npm whoami`.
+   - **Expected:** your npm username.
 
-### Step 2: the scope, if #138 chose one
+### Step 2 (optional): the `causet` organization name
 
-3. If platform packages are scoped under an npm organization:
-   - open your avatar → **Add Organization**;
-   - create `<scope>` (the free plan allows public packages);
-   - **Expected:** `https://www.npmjs.com/org/<scope>` exists and lists you as owner.
+npm hands over a name only on a trademark claim. It may remove an organization that is squatting,
+meaning one with no packages published "within a reasonable time".
 
-   If #138 chose an unscoped layout, skip this step.
+3. Open `https://www.npmjs.com/org/causet` and `https://www.npmjs.com/~causet` in a browser.
+4. If `causet` is an organization with no packages, you may report suspected squatting to
+   [npm support](https://www.npmjs.com/support). This is not guaranteed and has no timeline.
+   Nothing below waits on it.
 
-### Step 3: create each package with one manual publish
+### Step 3: first publish of `causet`
 
-npm configures a trusted publisher on a package's settings page, so each package must exist first.
-Create each one by publishing a placeholder from your own machine. Everything after this goes
-through CI.
+5. Check the tarball's SHA-256 against the value the agent posted on #139:
 
-4. Check each name is free:
-   - `npm view <name>` should report `404 Not Found` for every package in the table;
-   - if a name is taken, **stop** and record it on #139, because #138's naming decision must
-     change.
-5. For each package name, in an empty temporary directory, run:
-
-   ```bash
-   npm login
-   npm init -y
-   npm pkg set name=<name> version=0.0.0 description="Placeholder; real releases are published from CI."
-   npm publish --access public
+   ```powershell
+   (Get-FileHash <path>\causet-0.19.0.tgz -Algorithm SHA256).Hash.ToLower()
    ```
 
-   - **Expected:** `+ <name>@0.0.0`, and the package page exists at
-     `https://www.npmjs.com/package/<name>`.
-   - Delete the temporary directory afterwards.
+6. Publish it:
 
-### Step 4: trusted publisher and lock-down, for each package
+   ```powershell
+   npm publish <path>\causet-0.19.0.tgz --access public
+   ```
 
-6. Open `https://www.npmjs.com/package/<name>` → **Settings** → **Trusted Publisher** →
-   **GitHub Actions**, and enter:
-   - **Organization or user:** `jwh3times`
-   - **Repository:** `vcs-lab`
-   - **Workflow filename:** `<workflow>.yml` (the filename only, not the path)
-   - **Environment name:** `<environment>`, or leave it empty if #138 names none
-7. Save.
-   - **Expected:** the Trusted Publisher section shows `jwh3times/vcs-lab` and the workflow
-     filename.
-8. In the same **Settings** page, under **Publishing access**, choose **Require two-factor
-   authentication and disallow tokens**, then save.
-   - After this, only the trusted workflow can publish, and it needs no token.
+   Approve the two-factor prompt.
+   - **Expected:** `+ causet@0.19.0`.
+7. Verify:
+
+   ```powershell
+   npm view causet version dist-tags bin
+   ```
+
+   - **Expected:** `0.19.0`, `latest: 0.19.0`, and `bin` listing both `cst` and `vlab`.
+8. Optional smoke test:
+
+   ```powershell
+   npm install -g causet
+   cst --version
+   ```
+
+   - **Expected:** `causet 0.19.0`. Uninstall afterwards with `npm uninstall -g causet` if you
+     don't want it installed.
+
+### Step 4 (after #150): first publish of each platform package
+
+9. From #150's workflow run, download each platform tarball
+   (`holland-vip-causet-<platform>-<version>.tgz`).
+10. Run `npm publish <tarball> --access public` for each.
+    - **Expected:** `+ @holland-vip/causet-<platform>@<version>`.
+
+### Step 5 (after #150): trusted publishing, then lock down
+
+For `causet` and **each** `@holland-vip/causet-<platform>`:
+
+11. Open `https://www.npmjs.com/package/<name>` → **Settings** → **Trusted Publisher** →
+    **GitHub Actions**, and enter:
+    - **Organization or user:** `jwh3times`
+    - **Repository:** the repository's name at that time (`vcs-lab`, or `causet` after the #159
+      rename)
+    - **Workflow filename:** the release workflow #150 names (the filename only)
+    - **Environment:** the one #150 names, or none
+12. Save.
+    - **Expected:** the settings show the repository and the workflow.
+13. Under **Publishing access**, choose **Require two-factor authentication and disallow
+    tokens**, and save.
+
+From then on, releases publish only from that CI workflow, with npm provenance, and no token
+exists to leak.
 
 ## Verification
 
-- For every package in the table:
-  - `npm view <name> versions` lists `0.0.0`;
-  - the settings page shows the trusted publisher for `jwh3times/vcs-lab` and `<workflow>.yml`;
-  - publishing access is set to disallow tokens.
-- **Pass:** all packages meet the checks above.
-- **Partial:** some packages are set up. Record which ones on #139, and leave the label in place.
-- The first CI publish in #150 is the end-to-end check. Trusted publishing requires the workflow to
-  have `permissions: id-token: write` and npm 11.5.1 or later; #150 owns that side.
+- **Step 3 passes when** `npm view causet version` prints `0.19.0` and `npm view causet bin`
+  lists `cst` and `vlab`.
+- **Steps 4–5 pass when**, for every package, the trusted publisher names this repository's
+  workflow and publishing access disallows tokens.
+- Partial completion is normal: step 3 now, steps 4–5 after #150. Record what was done on #139.
 
 ## Failure handling
 
-- **A name is taken, or npm rejects it as too similar to an existing package.** Stop. Record the
-  name and npm's message on #139. #138 must pick another name before continuing, and packages
-  already created can stay as placeholders or be deprecated.
-- **`npm publish` returns E403 or E402.** A scoped package defaults to private; rerun with
-  `--access public`.
-- **A later CI publish fails with an OIDC or authentication error.** Check four things:
-  - the workflow filename in the trusted-publisher settings matches the file exactly;
-  - the repository owner and name are spelled exactly;
-  - the environment name matches, if one is set;
-  - the workflow has `id-token: write`.
+| Error | Meaning | What to do |
+| --- | --- | --- |
+| `E403 … too similar to an existing package` | npm refuses the name | Stop. Record npm's message on #139; the name needs a new owner decision. |
+| `E402 Payment Required` | A scoped publish was missing `--access public` | Rerun that publish with the flag. |
+| `E404` on a `@holland-vip/…` name | Your account is not a member of the org with publish rights | Check the org's members. |
+| `EOTP` or an authentication error | Two-factor authentication or the login was not completed | Run `npm login` again, then retry. |
+| A trusted-publishing failure in CI | The configuration does not match the workflow | Check the owner and repository spelling, the exact workflow filename, the environment, and that the workflow grants `id-token: write`. Never fall back to a token. |
 
-  Do not work around it with a token.
-- **Never** put an npm token, a recovery code or an OTP in an issue, wiki page, commit or CI log.
+**Never** put an npm token, a recovery code or a one-time password in an issue, a wiki page, a
+commit or a CI log.
 
 ## Completion evidence
 
-Attach to [#139](https://github.com/jwh3times/vcs-lab/issues/139):
+Record on [#139](https://github.com/jwh3times/vcs-lab/issues/139):
+- the published names and versions, with their npm links;
+- for step 5, confirmation (a screenshot or a written statement) that each package's trusted
+  publisher and "disallow tokens" setting are in place.
 
-- the package names, with links to their npm pages;
-- for each package, confirmation that the trusted publisher names `jwh3times/vcs-lab` and the
-  workflow file, and that publishing access disallows tokens (a screenshot or a written statement);
-- no secrets.
-
-Then remove the `human-action-required` label from #139, set its board card to **Done**, and mark
-this page's row on [Human TODO](human-todo) as done.
+When steps 3–5 are done, remove the `human-action-required` label, set the board card to
+**Done**, and mark this page's row on [Human TODO](human-todo) as done.
