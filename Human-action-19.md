@@ -14,12 +14,12 @@ the procedure below. This adoption does not establish the outstanding POSIX or
 sustained-workload evidence by itself.
 
 1. Fetch `origin` and start from the delivered base. In a clean working checkout,
-   use `vlab branch <work-branch> origin/main`. For stacked increments, explicitly
+   use `cst branch <work-branch> origin/main`. For stacked increments, explicitly
    name the preceding source branch and record the PR dependency. Never assume
    a previously landed source branch has advanced to the new `main`.
 2. Implement and review one coherent increment. Stage the intended files with
    `git add`, inspect `git diff --cached`, then run
-   `vlab commit -m "<conventional subject>" --generated-by <agent> --json`.
+   `cst commit -m "<conventional subject>" --generated-by <agent> --json`.
    Use the agent actually producing the work. Do not declare `--reviewed-by`
    before that review has happened. Save the Change-Id, commit, and declared
    provenance. Measure whole-process elapsed time separately from receipt fields.
@@ -34,11 +34,11 @@ sustained-workload evidence by itself.
    reviewed PR, and the expected merge tree matches the reviewed result. For a
    stack, land in dependency order and retarget the next PR to `main` before its
    landing. Stop on an unexpected source or target movement.
-5. Run `vlab merge <work-branch> --compact -m "<landing subject>" --json` in that
+5. Run `cst merge <work-branch> --compact -m "<landing subject>" --json` in that
    clean `main` checkout. Keep the source parent; do not use `--hard-squash` in
    this pilot. Measure the whole invocation and retain the receipt. Compare the
    resulting tree with the reviewed candidate and confirm the two parents.
-6. Run `vlab provenance <landing-commit> --json` and `vlab metadata validate --json`.
+6. Run `cst provenance <landing-commit> --json` and `cst metadata validate --json`.
    Confirm carried provenance names the absorbed source commit, expected actor
    declarations are retained, and validation reports no errors or warnings.
    Publish `main`, notes, and retention atomically:
@@ -64,12 +64,12 @@ uses real #86 work and a separate review workspace. It supplies one clean
 forecast/application pair, not a conflicted-history rate or concurrent-agent
 benefit. Repeat on actual work, including the participating POSIX host:
 
-1. From the current repository, run `vlab workspace create <work-name> --from origin/main --path <new-worktree-path> --owner <actual-actor> --focus <work-purpose> --json`. Record whole-process time and materialized files/bytes outside the tracked tree. Expected result: a registered workspace and `vlab/ws/<work-name>` compatibility branch.
-2. Work in that path. Before a handoff, record HEAD and `git diff --cached`, run `vlab workspace checkpoint --label <handoff-label> --json`, and confirm HEAD/index stayed unchanged while the checkpoint captured the intended draft. Record whether the next actor actually used it; do not manufacture a recovery event.
+1. From the current repository, run `cst workspace create <work-name> --from origin/main --path <new-worktree-path> --owner <actual-actor> --focus <work-purpose> --json`. Record whole-process time and materialized files/bytes outside the tracked tree. Expected result: a registered workspace and `vlab/ws/<work-name>` compatibility branch.
+2. Work in that path. Before a handoff, record HEAD and `git diff --cached`, run `cst workspace checkpoint --label <handoff-label> --json`, and confirm HEAD/index stayed unchanged while the checkpoint captured the intended draft. Record whether the next actor actually used it; do not manufacture a recovery event.
 3. Commit the reviewed work with the attributed commit procedure above. Create a second clean review workspace from the intended target with the same `workspace create` syntax and a different name/path.
-4. In the review workspace, run `vlab forecast vlab/ws/<work-name> --json`. Inspect classifications, blockers, and predicted tree. If it is complete and acceptable, run `vlab reconcile vlab/ws/<work-name> --use-forecast <forecast-id> --json`. If blocked or stale, preserve the report and resolve/reforecast through the documented workflow; do not bypass the pin.
-5. Compare the forecast's predicted tree, receipt result tree, and `git rev-parse 'HEAD^{tree}'`. Validate the actual change and run `vlab metadata validate --strict --json`. Retain source/result IDs, preserved Change-Ids, receipt schema, whole-invocation time, process counters, and observed outcomes on #19. Treat receipt phase timings separately from complete invocation timings.
-6. Land the original reviewed source through the compact workflow above. A review-workspace application is an integration check, not the main landing. Preserve its branch/receipt evidence. When finished and clean with no pending operation, `vlab workspace archive <review-name> --json` releases its worktree while retaining workspace identity and branch/checkpoint refs. Preserve failures and use the operation's `--abort` before archiving a pending operation.
+4. In the review workspace, run `cst forecast vlab/ws/<work-name> --json`. Inspect classifications, blockers, and predicted tree. If it is complete and acceptable, run `cst reconcile vlab/ws/<work-name> --use-forecast <forecast-id> --json`. If blocked or stale, preserve the report and resolve/reforecast through the documented workflow; do not bypass the pin.
+5. Compare the forecast's predicted tree, receipt result tree, and `git rev-parse 'HEAD^{tree}'`. Validate the actual change and run `cst metadata validate --strict --json`. Retain source/result IDs, preserved Change-Ids, receipt schema, whole-invocation time, process counters, and observed outcomes on #19. Treat receipt phase timings separately from complete invocation timings.
+6. Land the original reviewed source through the compact workflow above. A review-workspace application is an integration check, not the main landing. Preserve its branch/receipt evidence. When finished and clean with no pending operation, `cst workspace archive <review-name> --json` releases its worktree while retaining workspace identity and branch/checkpoint refs. Preserve failures and use the operation's `--abort` before archiving a pending operation.
 
 Owner decisions still needed: name the participating POSIX host/actor, report
 whether the workflow improved actual work, and define a user-consequence-based

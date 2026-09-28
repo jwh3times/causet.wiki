@@ -10,8 +10,8 @@ Duplicate attachments, malformed or unavailable objects, and traversals exceedin
 1,024 trees or 16 MiB delegate the complete listing to `git notes list`; no partial
 catalog is returned. These are optimization budgets, not repository input limits.
 
-Compare observable results with `vlab resolve list --json --git-session` and
-`vlab resolve list --json --no-git-session`. Use `--trace-git` to inspect process
+Compare observable results with `cst resolve list --json --git-session` and
+`cst resolve list --json --no-git-session`. Use `--trace-git` to inspect process
 cost without printing note payloads. The retained benchmark remains the source
 of automated regression limits; a process reduction alone does not qualify a
 production latency budget.

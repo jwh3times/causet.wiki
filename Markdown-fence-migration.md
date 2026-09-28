@@ -13,11 +13,11 @@ affected historical base; migrating branch tips alone does not repair that base.
 
 1. Save the document and its existing sidecar in Git before migration. Work from
    a clean checkout and retain ordinary Git recovery.
-2. Run `vlab spec index <document.md>` with the original repository history
+2. Run `cst spec index <document.md>` with the original repository history
    available. The writer verifies the original source, preserves surviving real
    entity IDs, removes false fence entities, and writes manifest v4. Unknown
    parser/schema versions or unavailable original bytes refuse before writing.
-3. Review both document and sidecar diffs. Run `vlab spec show <document.md>` and
+3. Review both document and sidecar diffs. Run `cst spec show <document.md>` and
    check that code-example declarations are absent from the entity list while
    real entities retain their IDs. Commit the reviewed migration as a common
    baseline before starting new branches.

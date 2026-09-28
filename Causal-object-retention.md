@@ -13,11 +13,11 @@ implemented by [PR #75](https://github.com/jwh3times/vcs-lab/pull/75).
 
 Run the upgraded CLI in any worktree of the repository:
 
-1. Inspect the existing facts with `vlab metadata validate --json`.
-2. Preview backfill with `vlab metadata retain --dry-run --json`. Check eligible
+1. Inspect the existing facts with `cst metadata validate --json`.
+2. Preview backfill with `cst metadata retain --dry-run --json`. Check eligible
    and quarantined record counts, dependency counts, and diagnostics. Preview
    creates no Git objects or refs.
-3. Run `vlab metadata retain --apply --json`. `changed: true` means the shared
+3. Run `cst metadata retain --apply --json`. `changed: true` means the shared
    retention root moved to retain the eligible facts. All linked worktrees share
    this root.
 4. Repeat apply. With unchanged notes, it reports `changed: false` and leaves
@@ -36,7 +36,7 @@ this retention policy.
 
 ## Transfer between clones
 
-Use `vlab metadata export <directory>` and `vlab metadata import <directory>
+Use `cst metadata export <directory>` and `cst metadata import <directory>
 --dry-run`, followed by `--apply`. The envelope carries the accepted facts and
 their required commits, trees, and independent blobs. It constructs its own
 carrier instead of exporting the local retention chain. Import publishes local
@@ -44,14 +44,14 @@ retention with notes and resolution refs; repeated imports are no-ops.
 
 Ordinary branch fetches do not transfer causal metadata. A manual notes-only
 fetch can expose a valid record without the retention carrier that keeps its
-attachment readable. In that state, `vlab metadata validate` reports
+attachment readable. In that state, `cst metadata validate` reports
 `missing-attachment` even when the origin has every required object. For a
-low-level read from the same origin, fetch the notes and shared vlab refs
+low-level read from the same origin, fetch the notes and shared cst refs
 together, then validate:
 
 ```bash
 git fetch origin 'refs/notes/vcs-lab:refs/notes/vcs-lab' 'refs/vcs-lab/*:refs/vcs-lab/*'
-vlab metadata validate --json
+cst metadata validate --json
 ```
 
 The notes supply the records; `refs/vcs-lab/retention` keeps their attachments

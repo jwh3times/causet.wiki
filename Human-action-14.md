@@ -24,7 +24,7 @@ characters; an ordinary SHA-1 repository root can therefore use at most 113
 characters for a blob-result resolution. Linked worktrees use the common Git
 directory's path. See the [current path budgets and recovery instructions](https://github.com/jwh3times/vcs-lab/blob/main/docs/testing.md#windows-resolution-retention-paths).
 
-If this diagnostic occurs, preserve the output, abort any pending vlab operation
+If this diagnostic occurs, preserve the output, abort any pending cst operation
 with that operation's `--abort` command, and repeat in a shorter disposable
 location. Alternatively, enable `git config core.longpaths true` locally in the
 affected fixture and record that setting in the evidence. Do not treat a run

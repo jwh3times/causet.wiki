@@ -49,7 +49,7 @@ startup, module loading, the work, and output are all included. That is the numb
 and the number a native CLI changes most.
 
 - **Implementations.** `js` (`node bin/vlab.js` from the checkout under test) is always measured.
-  Each Rust build is added with `--impl rust=<path to vlab executable>`, and any number can be
+  Each Rust build is added with `--impl rust=<path to cst executable>`, and any number can be
   compared in one run.
 - **Floors.** Where a plain-Git equivalent exists, the same work is timed as a raw `git`
   invocation (the "Git floor"). `--version` is also compared with a bare runtime launch
@@ -87,7 +87,7 @@ with `--keep`):
 | --- | --- | --- |
 | `real` | A `--no-local` clone of this repository with `refs/notes/vcs-lab` and `refs/vcs-lab/*`, detached | `--real-rev` (default `v0.18.0`) and `--real-notes` (default `4089785`, the notes at the v0.18.0 release). The retention ref comes from the local source and its SHA is recorded |
 | `scale` | The synthetic fixture from `src/scale-benchmark.js` with the committed profile in `benchmarks/baseline.json` (`reduced-local-v3`: 100 commits, 4 linked workspaces, 60 causal notes, 12 resolutions, 600 files) | The profile is versioned in the repository. This is the only fixture with a **populated resolution catalog** |
-| `template` | A deterministic repository: 35 commits over five areas, one compact landing (receipts and carried provenance), a `feature` branch of 4 `vlab commit`s diverged from `main` by 3 commits, and a 12-section Markdown spec | Built by the script with fixed dates. Commit IDs differ run to run only through Change-Ids |
+| `template` | A deterministic repository: 35 commits over five areas, one compact landing (receipts and carried provenance), a `feature` branch of 4 `cst commit`s diverged from `main` by 3 commits, and a 12-section Markdown spec | Built by the script with fixed dates. Commit IDs differ run to run only through Change-Ids |
 
 **Commands measured:**
 
@@ -341,7 +341,7 @@ Measured with this procedure at `c224405` (v0.18.0 plus the harness), in a clean
 - **Native binding:** available (`3ad6a6fbdf8f`)
 - **Sampling:** 21 timed samples after 3 warm-ups, interleaved across sides. Whole-process wall time
 - **Load:** start 14% CPU (max 22%) / 13.2 GiB free; after fixtures 26% CPU (max 34%) / 12.1 GiB free; end 19% CPU (max 22%) / 13.4 GiB free. Note: Balanced power plan; Defender real-time protection on; background: Orca, Claude Code sessions, SimHub
-- **Fixtures:** `template`: deterministic repository: 32 commits on main (52 across all refs, including notes), one compact landing with receipts and carried provenance, a feature branch of 4 vlab commits diverged by 3, a 12-section Markdown spec (52 commits); `real`: --no-local clone of this repository at v0.18.0 with refs/notes/vcs-lab pinned to 4089785 and refs/vcs-lab/* from the source (237 commits); `scale`: synthetic scale fixture, profile reduced-local-v3: 100 commits, 4 workspaces, 60 causal notes, 12 resolutions, 600 files
+- **Fixtures:** `template`: deterministic repository: 32 commits on main (52 across all refs, including notes), one compact landing with receipts and carried provenance, a feature branch of 4 cst commits diverged by 3, a 12-section Markdown spec (52 commits); `real`: --no-local clone of this repository at v0.18.0 with refs/notes/vcs-lab pinned to 4089785 and refs/vcs-lab/* from the source (237 commits); `scale`: synthetic scale fixture, profile reduced-local-v3: 100 commits, 4 workspaces, 60 causal notes, 12 resolutions, 600 files
 - **Equality:** every deterministic read printed identical bytes across samples, engines and implementations
 - **Duration:** 1030 s
 
@@ -445,7 +445,7 @@ The clone is at `v0.18.0` with notes `4089785` (146 accepted records, no resolut
 
 #### Findings
 
-- **Startup is the first cost the Rust CLI removes.** `vlab --version` takes 108.5 ms, against
+- **Startup is the first cost the Rust CLI removes.** `cst --version` takes 108.5 ms, against
   26.2 ms for `git --version` and 44.9 ms for a bare `node -e 0`. About 64 ms of that is the
   JavaScript CLI loading its modules before any work. Every read in Part A pays it: their Git
   floors are 26–30 ms, while they take 110–260 ms.
