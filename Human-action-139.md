@@ -1,4 +1,4 @@
-# Set up npm publishing for causet
+# Set up npm publishing for @holland-vip/causet
 
 Procedure for [issue #139](https://github.com/jwh3times/vcs-lab/issues/139). The issue is the
 record of ownership, status and completion evidence; this page is the execution instruction.
@@ -11,8 +11,13 @@ to a person, so no agent can do these steps.
 
 | Package | Scope | Contains | First published |
 | --- | --- | --- | --- |
-| `causet` | unscoped | The CLI (`cst`, with `vlab` as an alias). Today the JavaScript implementation; later the platform binaries through `optionalDependencies` | **Step 3**, by hand, from the v0.19.0 release tarball |
+| `@holland-vip/causet` | `@holland-vip/` | The CLI (`cst`, with `vlab` as an alias). Today the JavaScript implementation; later the platform binaries through `optionalDependencies` | **Step 3**, by hand, from the v0.19.1 release tarball |
 | `@holland-vip/causet-win32-x64`, `@holland-vip/causet-linux-x64-gnu`; later `-linux-arm64-gnu`, `-win32-arm64`, `-linux-x64-musl`, `-darwin-arm64`, `-darwin-x64` | `@holland-vip/` (moves to `@causet/` if that organization is ever obtained) | One prebuilt `cst` executable each | **Step 4**, by hand, once from #150's CI artifacts |
+
+**Update 2026-09-28:** npm refused the unscoped name `causet` (`E403 … too similar to existing
+packages case,faucet`), a typosquatting check that no dry run reveals. The package is therefore
+`@holland-vip/causet` (ADR-0038, second amendment), first published as v0.19.1. v0.19.0 was never
+published.
 
 **Do not publish placeholders.** npm's [dispute policy](https://docs.npmjs.com/policies/disputes)
 says: "It is against npm's Terms of Use to publish a package, register a username or an
@@ -28,8 +33,8 @@ organization name simply for the purposes of reserving it for future use."
 - The npm organization `holland-vip`, with your account as owner.
 - Node.js 22.14 or later and npm 11.5.1 or later on the machine you publish from. Check with
   `node --version` and `npm --version`; upgrade with `npm install -g npm@latest`.
-- For step 3: the `causet-0.19.0.tgz` file the agent prepares from the tagged v0.19.0 release, and
-  names on #139, with its SHA-256.
+- For step 3: the `holland-vip-causet-0.19.1.tgz` file the agent prepares from the tagged v0.19.1
+  release, and names on #139, with its SHA-256.
 - For step 4: #150 merged, and its release workflow's platform tarballs available as CI
   artifacts.
 
@@ -51,38 +56,38 @@ meaning one with no packages published "within a reasonable time".
    [npm support](https://www.npmjs.com/support). This is not guaranteed and has no timeline.
    Nothing below waits on it.
 
-### Step 3: first publish of `causet`
+### Step 3: first publish of `@holland-vip/causet`
 
 5. Check the tarball's SHA-256 against the value the agent posted on #139:
 
    ```powershell
-   (Get-FileHash <path>\causet-0.19.0.tgz -Algorithm SHA256).Hash.ToLower()
+   (Get-FileHash <path>\holland-vip-causet-0.19.1.tgz -Algorithm SHA256).Hash.ToLower()
    ```
 
 6. Publish it:
 
    ```powershell
-   npm publish <path>\causet-0.19.0.tgz --access public
+   npm publish <path>\holland-vip-causet-0.19.1.tgz --access public
    ```
 
    Approve the two-factor prompt.
-   - **Expected:** `+ causet@0.19.0`.
+   - **Expected:** `+ @holland-vip/causet@0.19.1`.
 7. Verify:
 
    ```powershell
-   npm view causet version dist-tags bin
+   npm view @holland-vip/causet version dist-tags bin
    ```
 
-   - **Expected:** `0.19.0`, `latest: 0.19.0`, and `bin` listing both `cst` and `vlab`.
+   - **Expected:** `0.19.1`, `latest: 0.19.1`, and `bin` listing both `cst` and `vlab`.
 8. Optional smoke test:
 
    ```powershell
-   npm install -g causet
+   npm install -g @holland-vip/causet
    cst --version
    ```
 
-   - **Expected:** `causet 0.19.0`. Uninstall afterwards with `npm uninstall -g causet` if you
-     don't want it installed.
+   - **Expected:** `causet 0.19.1`. Uninstall afterwards with `npm uninstall -g @holland-vip/causet`
+     if you don't want it installed.
 
 ### Step 4 (after #150): first publish of each platform package
 
@@ -93,7 +98,7 @@ meaning one with no packages published "within a reasonable time".
 
 ### Step 5 (after #150): trusted publishing, then lock down
 
-For `causet` and **each** `@holland-vip/causet-<platform>`:
+For `@holland-vip/causet` and **each** `@holland-vip/causet-<platform>`:
 
 11. Open `https://www.npmjs.com/package/<name>` → **Settings** → **Trusted Publisher** →
     **GitHub Actions**, and enter:
@@ -112,8 +117,8 @@ exists to leak.
 
 ## Verification
 
-- **Step 3 passes when** `npm view causet version` prints `0.19.0` and `npm view causet bin`
-  lists `cst` and `vlab`.
+- **Step 3 passes when** `npm view @holland-vip/causet version` prints `0.19.1` and
+  `npm view @holland-vip/causet bin` lists `cst` and `vlab`.
 - **Steps 4–5 pass when**, for every package, the trusted publisher names this repository's
   workflow and publishing access disallows tokens.
 - Partial completion is normal: step 3 now, steps 4–5 after #150. Record what was done on #139.
