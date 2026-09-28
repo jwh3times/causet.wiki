@@ -15,7 +15,7 @@ information, not a verdict. A result that is slower than the JavaScript CLI beco
 | # | When | What it shows | Status |
 | --- | --- | --- | --- |
 | 0 | Before any Rust CLI code | The JavaScript CLI baseline | **Recorded 2026-09-27** (harness `2131c6c1abbe`) |
-| 1 | After [#141](https://github.com/jwh3times/vcs-lab/issues/141), with every command delegated | The cost of the delegating shell on top of the JavaScript CLI | Pending |
+| 1 | After [#141](https://github.com/jwh3times/vcs-lab/issues/141), with every command delegated | The cost of the delegating shell on top of the JavaScript CLI | **Recorded 2026-09-28** (harness `2131c6c1abbe`, source `1e61159`) |
 | 2 | After [#144](https://github.com/jwh3times/vcs-lab/issues/144), read-only commands native | The first native whole-command numbers | Pending |
 | 3 | After [#145](https://github.com/jwh3times/vcs-lab/issues/145), metadata writes | Note writes, envelopes, init and commit | Pending |
 | 4 | After [#146](https://github.com/jwh3times/vcs-lab/issues/146), landing | Compact landing and cherry-pick | Pending |
@@ -163,8 +163,8 @@ with `lab-windows-a` figures.
    npm run build:native
    ```
 
-4. From checkpoint 1 on, build the Rust CLI in release mode at the same commit, following its
-   crate's instructions (#141). Note the path to the `vlab` executable.
+4. From checkpoint 1 on, the Rust CLI is built by the same `npm run build:native`, in release mode
+   at the same commit (#141). Its path is `native/target/release/cst.exe` (`cst` off Windows).
 
 ### 3. Run Part A
 
@@ -177,7 +177,7 @@ node scripts/perf-checkpoint.mjs \
   --checkpoint <n> \
   --output <outside-the-checkout>/perf-checkpoint-<n>.json \
   --markdown <outside-the-checkout>/perf-checkpoint-<n>.md \
-  [--impl rust=<path-to-vlab-executable>] \
+  [--impl rust=<path-to-cst-executable>] \
   [--note "<anything unusual about the host>"]
 ```
 
@@ -330,6 +330,168 @@ environment is a pull request that:
 ---
 
 ## Checkpoints recorded
+
+### Checkpoint 1: the delegating skeleton (2026-09-28)
+
+Measured with this procedure at `1e61159` (#141 landed through PR #164), in a clean detached checkout, with the Rust CLI built in release mode at the same commit (`native/target/release/cst.exe`). At this checkpoint the Rust CLI answers `--version` and `--help` natively and delegates every other command, whole, to `node bin/vlab.js`. Host conditions: the **Balanced** power plan, Defender real-time protection **on**, and background load from a Claude Code session. No game or suite was running. The harness is unchanged since checkpoint 0 (`2131c6c1abbe`), so Part A is comparable.
+
+- **Host:** `lab-windows-a`, AMD Ryzen 7 5800X3D 8-Core Processor, 16 logical CPUs, 32 GiB, Windows_NT 10.0.26200
+- **Versions:** Node v26.4.0, git version 2.55.0.windows.3. Source `1e61159`, harness `2131c6c1abbe`
+- **Implementations:** `js` (causet 0.19.1), `rust` (causet 0.19.1)
+- **Native binding:** available (`3bf5dc5de3ce`)
+- **Sampling:** 21 timed samples after 3 warm-ups, interleaved across sides. Whole-process wall time
+- **Load:** start 19% CPU (max 30%) / 5.7 GiB free; after fixtures 23% CPU (max 28%) / 5.5 GiB free; end 22% CPU (max 29%) / 6.3 GiB free. Note: Balanced power plan; Defender real-time protection on; background: Claude Code session
+- **Fixtures:** `template`: deterministic repository: 32 commits on main (52 across all refs, including notes), one compact landing with receipts and carried provenance, a feature branch of 4 vlab commits diverged by 3, a 12-section Markdown spec (52 commits); `real`: --no-local clone of this repository at v0.18.0 with refs/notes/vcs-lab pinned to 4089785 and refs/vcs-lab/* from the source (237 commits); `scale`: synthetic scale fixture, profile reduced-local-v3: 100 commits, 4 workspaces, 60 causal notes, 12 resolutions, 600 files
+- **Equality:** every deterministic read printed identical bytes across samples, engines and implementations
+- **Duration:** 2051 s
+
+#### Part A: Startup
+
+| Fixture | Command | Engine | js median (p90) | rust median (p90) | Git floor | js / floor | rust / floor | js Git processes | rust Git processes |
+| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| template | `--version` | default | 104.6 (108.5) | 16.6 (17.5) | 25.9; bare Node 43.6 | 404% | 64% | 0 | 0 |
+| template | `--help` | default | 103.2 (108.5) | 15.8 (16.9) | — | — | — | 0 | 0 |
+
+#### Part A: Reads
+
+| Fixture | Command | Engine | js median (p90) | rust median (p90) | Git floor | js / floor | rust / floor | js Git processes | rust Git processes |
+| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| real | `receipts --json` | git | 186.5 (215.8) | 195.6 (236.0) | 28.5 | 654% | 686% | 2 | 2 |
+| real | `receipts --json` | native | 123.2 (151.6) | 131.0 (155.4) | 29.1 | 423% | 450% | 0 | 0 |
+| real | `provenance --all --json` | git | 3453.4 (3875.6) | 3449.1 (3910.8) | 28.6 | 12079% | 12064% | 101 | 101 |
+| real | `provenance --all --json` | native | 3370.2 (3916.8) | 3392.8 (3889.7) | 28.9 | 11666% | 11744% | 99 | 99 |
+| real | `resolve list --json` | git | 134.6 (168.2) | 147.0 (173.1) | 26.9 | 500% | 546% | 1 | 1 |
+| real | `resolve list --json` | native | 108.7 (112.4) | 119.4 (144.9) | 27.3 | 398% | 437% | 0 | 0 |
+| real | `metadata status --json` | git | 503.9 (587.2) | 501.7 (541.9) | — | — | — | 10 | 10 |
+| real | `metadata status --json` | native | 263.4 (290.7) | 279.7 (298.9) | — | — | — | 3 | 3 |
+| real | `metadata validate --json` | git | 483.8 (530.1) | 495.1 (550.0) | — | — | — | 10 | 10 |
+| real | `metadata validate --json` | native | 265.9 (311.2) | 276.7 (323.6) | — | — | — | 3 | 3 |
+| real | `audit identity --json` | git | 259.9 (287.9) | 281.3 (307.4) | — | — | — | 4 | 4 |
+| real | `audit identity --json` | native | 167.4 (195.9) | 173.5 (201.2) | — | — | — | 1 | 1 |
+| real | `graph` | git | 225.2 (251.9) | 247.7 (266.5) | 45.4 | 495% | 545% | 3 | 3 |
+| real | `graph` | native | 165.6 (195.9) | 172.9 (209.2) | 45.3 | 366% | 382% | 1 | 1 |
+| scale | `receipts --json` | git | 185.0 (191.6) | 217.5 (231.9) | 28.1 | 657% | 773% | 2 | 2 |
+| scale | `receipts --json` | native | 152.8 (160.9) | 163.3 (187.9) | 29.3 | 522% | 557% | 0 | 0 |
+| scale | `provenance --all --json` | git | 221.6 (254.1) | 234.9 (326.9) | 28.1 | 790% | 837% | 3 | 3 |
+| scale | `provenance --all --json` | native | 183.0 (216.4) | 196.4 (222.1) | 29.0 | 630% | 677% | 1 | 1 |
+| scale | `resolve list --json` | git | 257.1 (282.2) | 267.1 (332.6) | 31.0 | 829% | 861% | 3 | 3 |
+| scale | `resolve list --json` | native | 164.8 (173.7) | 175.3 (198.7) | 31.1 | 529% | 563% | 0 | 0 |
+| scale | `metadata status --json` | git | 639.3 (733.1) | 657.0 (741.3) | — | — | — | 14 | 14 |
+| scale | `metadata status --json` | native | 401.2 (424.9) | 415.6 (444.4) | — | — | — | 3 | 3 |
+| scale | `metadata validate --json` | git | 646.9 (709.2) | 643.4 (708.8) | — | — | — | 14 | 14 |
+| scale | `metadata validate --json` | native | 405.6 (452.4) | 423.9 (465.6) | — | — | — | 3 | 3 |
+| scale | `audit identity --json` (exits 1) | git | 301.6 (332.6) | 296.9 (333.4) | — | — | — | 4 | 4 |
+| scale | `audit identity --json` (exits 1) | native | 218.8 (248.6) | 229.2 (253.7) | — | — | — | 1 | 1 |
+| scale | `graph` | git | 239.9 (275.3) | 249.8 (275.6) | 74.9 | 320% | 333% | 3 | 3 |
+| scale | `graph` | native | 209.4 (229.8) | 214.8 (258.4) | 73.9 | 283% | 291% | 1 | 1 |
+| real | `capabilities --json` | git | 176.1 (204.7) | 186.7 (216.1) | — | — | — | 2 | 2 |
+| real | `capabilities --json` | native | 151.3 (160.5) | 163.5 (194.3) | — | — | — | 1 | 1 |
+| real | `doctor --json` | git | 165.8 (205.8) | 173.8 (209.6) | — | — | — | 2 | 2 |
+| real | `doctor --json` | native | 139.7 (167.1) | 147.2 (181.6) | — | — | — | 1 | 1 |
+| scale | `workspace list` | git | 363.0 (407.8) | 366.7 (437.8) | 31.9 | 1139% | 1150% | 5 | 5 |
+| scale | `workspace list` | native | 340.1 (365.6) | 355.1 (381.4) | 31.3 | 1086% | 1134% | 4 | 4 |
+| template | `merge-plan feature --json` | git | 474.7 (522.3) | 474.5 (525.9) | 32.2 | 1476% | 1475% | 9 | 9 |
+| template | `merge-plan feature --json` | native | 420.2 (455.6) | 444.3 (489.4) | 32.0 | 1313% | 1388% | 7 | 7 |
+| template | `rebase-plan main feature --json` | git | 500.9 (531.0) | 517.7 (563.9) | 31.8 | 1576% | 1628% | 10 | 10 |
+| template | `rebase-plan main feature --json` | native | 461.8 (488.3) | 463.6 (518.6) | 31.3 | 1478% | 1484% | 8 | 8 |
+| template | `proof-bundle feature` | git | 1045.2 (1165.8) | 1067.7 (1129.3) | — | — | — | 26 | 26 |
+| template | `proof-bundle feature` | native | 793.6 (864.5) | 785.1 (862.9) | — | — | — | 15 | 15 |
+
+#### Part A: Writes
+
+| Fixture | Command | Engine | js median (p90) | rust median (p90) | Git floor | js / floor | rust / floor | js Git processes | rust Git processes |
+| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| template | `commit` | default | 675.1 (844.4) | 673.5 (780.6) | 73.8 | 915% | 912% | 15 | 15 |
+| template | `merge --compact feature` | default | 1583.8 (1803.9) | 1600.0 (1971.1) | 111.0 | 1427% | 1441% | 40 | 40 |
+| template | `cherry-pick <feature tip>` | default | 1320.5 (1725.5) | 1353.7 (1600.6) | 58.3 | 2265% | 2322% | 35 | 35 |
+| template | `forecast feature (worktree engine)` | default | 1026.1 (1081.8) | 1033.0 (1157.6) | 36.4 | 2817% | 2836% | 18 | 18 |
+| template | `forecast feature (merge-tree engine)` | default | 677.6 (735.7) | 676.8 (760.1) | 36.3 | 1868% | 1866% | 12 | 12 |
+| template | `reconcile feature` | default | 3702.9 (4165.6) | 3742.1 (4018.1) | 107.0 | 3462% | 3499% | 101 | 101 |
+| template | `rebase main (from feature)` | default | 4180.8 (5103.1) | 4081.0 (4396.7) | 184.6 | 2265% | 2211% | 110 | 110 |
+| template | `workspace create` | default | 310.4 (367.9) | 323.8 (417.2) | 112.3 | 276% | 288% | 3 | 3 |
+| template | `metadata export` | default | 1366.2 (1510.2) | 1369.3 (1636.1) | — | — | — | 34 | 34 |
+| template | `spec index specs/design.md` | default | 179.6 (212.3) | 196.3 (231.8) | — | — | — | 2 | 2 |
+
+#### Part A: Slower than the JavaScript CLI (the harness's list)
+
+Every delegated command pays the delegation process, so most appear here. Only three exceed both sides' IQR (see Findings).
+
+- real `receipts --json` [git]: rust 195.62 ms vs js 186.48 ms
+- real `receipts --json` [native]: rust 131.01 ms vs js 123.19 ms
+- real `provenance --all --json` [native]: rust 3392.77 ms vs js 3370.17 ms
+- real `resolve list --json` [git]: rust 146.96 ms vs js 134.6 ms
+- real `resolve list --json` [native]: rust 119.39 ms vs js 108.74 ms
+- real `metadata status --json` [native]: rust 279.74 ms vs js 263.45 ms
+- real `metadata validate --json` [git]: rust 495.15 ms vs js 483.78 ms
+- real `metadata validate --json` [native]: rust 276.68 ms vs js 265.9 ms
+- real `audit identity --json` [git]: rust 281.34 ms vs js 259.89 ms
+- real `audit identity --json` [native]: rust 173.54 ms vs js 167.4 ms
+- real `graph` [git]: rust 247.73 ms vs js 225.15 ms
+- real `graph` [native]: rust 172.94 ms vs js 165.58 ms
+- scale `receipts --json` [git]: rust 217.54 ms vs js 185.01 ms
+- scale `receipts --json` [native]: rust 163.27 ms vs js 152.82 ms
+- scale `provenance --all --json` [git]: rust 234.9 ms vs js 221.59 ms
+- scale `provenance --all --json` [native]: rust 196.45 ms vs js 182.99 ms
+- scale `resolve list --json` [git]: rust 267.15 ms vs js 257.13 ms
+- scale `resolve list --json` [native]: rust 175.31 ms vs js 164.79 ms
+- scale `metadata status --json` [git]: rust 657.03 ms vs js 639.32 ms
+- scale `metadata status --json` [native]: rust 415.64 ms vs js 401.23 ms
+- scale `metadata validate --json` [native]: rust 423.89 ms vs js 405.65 ms
+- scale `audit identity --json` [native]: rust 229.19 ms vs js 218.83 ms
+- scale `graph` [git]: rust 249.82 ms vs js 239.9 ms
+- scale `graph` [native]: rust 214.85 ms vs js 209.45 ms
+- real `capabilities --json` [git]: rust 186.65 ms vs js 176.08 ms
+- real `capabilities --json` [native]: rust 163.52 ms vs js 151.31 ms
+- real `doctor --json` [git]: rust 173.84 ms vs js 165.76 ms
+- real `doctor --json` [native]: rust 147.21 ms vs js 139.67 ms
+- scale `workspace list` [git]: rust 366.71 ms vs js 363 ms
+- scale `workspace list` [native]: rust 355.11 ms vs js 340.11 ms
+- template `merge-plan feature --json` [native]: rust 444.31 ms vs js 420.17 ms
+- template `rebase-plan main feature --json` [git]: rust 517.69 ms vs js 500.95 ms
+- template `rebase-plan main feature --json` [native]: rust 463.64 ms vs js 461.84 ms
+- template `proof-bundle feature` [git]: rust 1067.72 ms vs js 1045.18 ms
+- template `merge --compact feature` [default]: rust 1600.03 ms vs js 1583.8 ms
+- template `cherry-pick <feature tip>` [default]: rust 1353.69 ms vs js 1320.51 ms
+- template `forecast feature (worktree engine)` [default]: rust 1033.03 ms vs js 1026.08 ms
+- template `reconcile feature` [default]: rust 3742.05 ms vs js 3702.93 ms
+- template `workspace create` [default]: rust 323.82 ms vs js 310.45 ms
+- template `metadata export` [default]: rust 1369.35 ms vs js 1366.15 ms
+- template `spec index specs/design.md` [default]: rust 196.27 ms vs js 179.55 ms
+
+#### Part B: Phase benchmark (`npm run test:benchmark`)
+
+Part B times in-process phases of the JavaScript modules, so the Rust CLI does not enter it; it is recorded for continuity. This is a regression check against `hosts.lab-windows-a` (the 2026-09-19 baseline). The verdict is **no regression**: every process count is unchanged (forecast worktree-ordinary 63, worktree-session 23, merge-tree-session 9), and every median is within tolerance. Node startup is excluded from both sides:
+
+| Phase | vlab | Plain Git | Ratio | Processes, vlab / Git |
+| --- | ---: | ---: | ---: | --- |
+| `history` | 38.92 ms | 40.34 ms | 96% | 1 / 1 |
+| `gitWorktrees` | 34.87 ms | 40.61 ms | 86% | 1 / 1 |
+| `workspaceStatus` | 170.77 ms | 140.24 ms | 122% | 4 / 4 |
+| `noteCatalog` | 73.71 ms | 69.82 ms | 106% | 2 / 2 |
+| `resolutionCatalog` | 101.06 ms | 59.77 ms | 169% | 2 / 2 |
+| `metadataStatus` | 378.56 ms | 211.01 ms | 179% | 9 / 6 |
+| `workspaceCreate` | 446.06 ms | 384.92 ms | 116% | 2 / 1 |
+| `workspaceCreateCone` | 230.32 ms | 179.39 ms | 128% | 4 / 3 |
+
+Forecast totals were: worktree (ordinary) 2,288 ms; worktree with the session 1,112 ms; merge-tree with the session 527 ms. `workspaceRegistry` (0.33 ms) has no plain-Git equivalent.
+
+#### Part C: Engine comparison on the real clone (`scripts/measure-real-repository.mjs`)
+
+The clone is at `v0.18.0` with notes `4089785` (146 accepted records, no resolutions), in the controlled environment. The Git and native engines gave **identical domain and CLI results**, and the repository was unchanged. Its whole-CLI column runs `node bin/vlab.js`, not the Rust CLI. The script changed since checkpoint 0 (`8d7be7aa56c7`, was `7ee0ee9c4d70`), so compare these figures within this run. Times are median / p95 (the maximum of nine samples):
+
+| Phase | Git engine, phase | Native, phase | Raw-Git floor | Git engine, whole CLI | Native, whole CLI | Git processes, Git / native |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| `noteCatalog` | 81.1 / 111.1 | 47.4 / 76.0 | — | 178.8 / 217.8 | 148.9 / 223.3 | 2 / 0 |
+| `resolutionCatalog` | 34.6 / 70.6 | 36.1 / 71.7 | 34.3 / 64.6 | 131.1 / 157.4 | 132.4 / 161.1 | 1 / 0 |
+| `metadataStatus` | 411.2 / 473.3 | 187.1 / 221.1 | — | 487.2 / 547.8 | 301.2 / 357.2 | 10 / 3 |
+
+#### Findings
+
+- **A native answer costs less than Git's own startup.** `cst --version` takes **16.6 ms**, against 104.6 ms for the JavaScript CLI, 25.9 ms for `git --version` and 43.6 ms for a bare `node -e 0`: 64% of the Git floor, and 6.3 times faster than the JavaScript CLI. `--help` is 15.8 ms against 103.2 ms. This is the startup cost checkpoint 0 said the port would remove, measured on the first commands to go native.
+- **Delegation costs about one process start.** Across the 50 delegated measurements the Rust CLI is a median **10.6 ms** slower than the JavaScript CLI called directly. On Windows it spawns Node and waits; on POSIX it `exec`s Node and adds no process. Only three measurements exceed both sides' IQR, and they are the fastest, least noisy reads: `resolve list --json` (native) on the real and scale fixtures, and `audit identity --json` (native) on scale, each about +10.5 ms. They are filed as [#165](https://github.com/jwh3times/vcs-lab/issues/165), which each port removes for its own commands. The widest differences in either direction (−100 to +39 ms) are the 1.3–4 s writes, where they are well within those commands' IQRs.
+- **Delegation changes nothing else.** Git process counts are identical to the JavaScript CLI on all 52 measurements, and every deterministic read printed identical bytes across samples, engines and implementations.
+- **The JavaScript CLI measured 0–12% slower than at checkpoint 0**, with the same harness and fixtures (for example, real `metadata status --json` [git] 464 → 504 ms). This host had 5.7 GiB free against 13.2 GiB at checkpoint 0. Part B, which checks the same phases against the committed baseline, reports no regression, so this is host state rather than a code change. Compare the `rust` and `js` columns within this run.
+- **Optimization issues:** [#165](https://github.com/jwh3times/vcs-lab/issues/165).
 
 ### Checkpoint 0: the JavaScript CLI baseline (2026-09-27)
 
