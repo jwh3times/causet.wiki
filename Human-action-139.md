@@ -13,9 +13,11 @@ with `vlab` installed through `npm install -g`, published from CI in
 **trusted publishing**, using GitHub's OIDC identity, so no long-lived npm token is ever stored as a
 repository secret. npm attaches provenance attestations to trusted publishes automatically.
 
-**When:** after [#138](https://github.com/jwh3times/vcs-lab/issues/138) is accepted, because that
-ADR fixes the package names, the scope and the platform list. Do this before #150's first
-publishing run. Until #138 is accepted, only Step 1 can be done.
+**When:** the **names are already decided** (`causet`, the `@causet/` scope, command `cst`; owner
+decision 2026-09-27, ADR-0038 §4). Steps 1–3, the account, the organization and the placeholder
+publish of **`causet` and the first-release platform packages**, can and should be done **now**:
+a name is only ours once it is published, and it is permanent. Step 4, trusted publishing, waits
+for #150's workflow filename.
 
 ## Prerequisites
 
@@ -33,10 +35,10 @@ publishing run. Until #138 is accepted, only Step 1 can be done.
 
 | Value from #138 | Fill in |
 | --- | --- |
-| Main package name | `<main-package>` |
-| Scope / organization | `<scope>` (or "none") |
-| Platform package names | `<list>` |
-| Release workflow file | `<workflow>.yml` |
+| Main package name | `causet` (owner decision, 2026-09-27) |
+| Scope / organization | `causet` (packages `@causet/…`); fallback: unscoped names |
+| Platform package names | `@causet/cli-win32-x64`, `@causet/cli-linux-x64-gnu` for the first release; later `@causet/cli-linux-arm64-gnu`, `@causet/cli-win32-arm64`, `@causet/cli-linux-x64-musl`, `@causet/cli-darwin-arm64`, `@causet/cli-darwin-x64` (exact list per the accepted ADR-0038) |
+| Release workflow file | `<workflow>.yml` (named by #150) |
 | GitHub environment (optional) | `<environment>` (or "none") |
 
 ## Steps
