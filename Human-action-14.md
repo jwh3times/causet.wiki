@@ -1,6 +1,6 @@
 # Run the OneDrive path probe
 
-Canonical work item: [#14](https://github.com/jwh3times/vcs-lab/issues/14).
+Canonical work item: [#14](https://github.com/jwh3times/causet/issues/14).
 
 When required: Before claiming OneDrive qualification. The bounded native decision and #83 delivery are complete independently; this measurement opens no wider phase. The issue carries current status, decisions, and completion evidence.
 
@@ -9,20 +9,20 @@ Owner role: Windows host owner.
 Status 2026-09-16: **Done.** The owner confirmed the client was actively
 syncing the intended root during the 2026-09-15 probe window, so that run is
 the synced-folder measurement
-([result](https://github.com/jwh3times/vcs-lab/issues/14#issuecomment-5679705997),
-[confirmation](https://github.com/jwh3times/vcs-lab/issues/14#issuecomment-5708027483)).
+([result](https://github.com/jwh3times/causet/issues/14#issuecomment-5679705997),
+[confirmation](https://github.com/jwh3times/causet/issues/14#issuecomment-5708027483)).
 No human action remains. The steps below stay for an optional future synced
 run, whose main value would be listing the fixture leftovers before cleanup.
 
 Prerequisites: #22 is complete; use the identified `lab-windows-a` baseline. Use a quiet Windows machine with OneDrive signed in and actively syncing and a disposable location approved by its owner. Current task authorization covers the disposable probe. If `Get-Process OneDrive` returns nothing, start OneDrive from the Windows Start menu and sign in if prompted. Check its tray icon for an active, unpaused sync connection to the intended root before continuing. A directory named OneDrive without a running client is not sufficient.
 
 Resolution retention has a separate Windows path limit, tracked in
-[#67](https://github.com/jwh3times/vcs-lab/issues/67). A `path-length-exceeded`
+[#67](https://github.com/jwh3times/causet/issues/67). A `path-length-exceeded`
 failure names the absolute ref lock-path length and is not evidence of a sync
 failure. With Git long paths disabled, the lock path must fit within 259
 characters; an ordinary SHA-1 repository root can therefore use at most 113
 characters for a blob-result resolution. Linked worktrees use the common Git
-directory's path. See the [current path budgets and recovery instructions](https://github.com/jwh3times/vcs-lab/blob/main/docs/testing.md#windows-resolution-retention-paths).
+directory's path. See the [current path budgets and recovery instructions](https://github.com/jwh3times/causet/blob/main/docs/testing.md#windows-resolution-retention-paths).
 
 If this diagnostic occurs, preserve the output, abort any pending cst operation
 with that operation's `--abort` command, and repeat in a shorter disposable
@@ -67,6 +67,6 @@ Remove-Item -LiteralPath $vlabProbe -Recurse
 
 Expect about 95 items, all under `node-compile-cache`: Node writes its compile
 cache to `os.tmpdir()`, so it lands in the probe folder. That is not a sync
-effect (verified 2026-09-17 on [#14](https://github.com/jwh3times/vcs-lab/issues/14)); anything outside that directory is
+effect (verified 2026-09-17 on [#14](https://github.com/jwh3times/causet/issues/14)); anything outside that directory is
 worth reporting. Run with `--host <label>` or the deterministic check compares
-against the stale legacy entry and fails ([#100](https://github.com/jwh3times/vcs-lab/issues/100)).
+against the stale legacy entry and fails ([#100](https://github.com/jwh3times/causet/issues/100)).

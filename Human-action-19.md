@@ -1,6 +1,6 @@
 # Decide and pilot the real branch-and-land workflow
 
-Canonical work item: [#19](https://github.com/jwh3times/vcs-lab/issues/19).
+Canonical work item: [#19](https://github.com/jwh3times/causet/issues/19).
 
 When required: Before claiming real branch-and-land adoption evidence. The issue carries current status, decisions, and completion evidence.
 
@@ -64,7 +64,7 @@ another participating clone or host into the pilot.
 
 ## Workspace and forecast participation
 
-The [workspace pilot observation](https://github.com/jwh3times/vcs-lab/issues/19#issuecomment-5659735263)
+The [workspace pilot observation](https://github.com/jwh3times/causet/issues/19#issuecomment-5659735263)
 uses real #86 work and a separate review workspace. It supplies one clean
 forecast/application pair, not a conflicted-history rate or concurrent-agent
 benefit. Repeat on actual work, including the participating POSIX host:
@@ -92,7 +92,7 @@ atomic push is rejected, fetch and inspect the conflicting refs; do not force
 push. Preserve diagnostic evidence and do not rewrite shared history to
 manufacture evidence.
 
-Completion: attach the evidence/decision to [issue #19](https://github.com/jwh3times/vcs-lab/issues/19), resolve its human-action label when satisfied, update the private board, and point the Human TODO entry to the completed outcome.
+Completion: attach the evidence/decision to [issue #19](https://github.com/jwh3times/causet/issues/19), resolve its human-action label when satisfied, update the private board, and point the Human TODO entry to the completed outcome.
 
 Publish only evidence suitable for the public issue/wiki. Redact private paths, repository content, and credentials from shared output. Sensitive vulnerability findings belong in a draft security advisory.
 

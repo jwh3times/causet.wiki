@@ -1,10 +1,10 @@
 # Performance testing
 
-This is the running performance report for the [standalone Rust CLI program](https://github.com/jwh3times/vcs-lab/issues/136):
+This is the running performance report for the [standalone Rust CLI program](https://github.com/jwh3times/causet/issues/136):
 a repeatable procedure, and every checkpoint measured with it, newest first. Raw evidence is kept on
-[#151](https://github.com/jwh3times/vcs-lab/issues/151).
+[#151](https://github.com/jwh3times/causet/issues/151).
 
-**Policy ([ADR-0037](https://github.com/jwh3times/vcs-lab/blob/main/docs/adr/0037-reimplement-the-cli-in-rust-as-a-semantics-preserving-port.md), decision 7).**
+**Policy ([ADR-0037](https://github.com/jwh3times/causet/blob/main/docs/adr/0037-reimplement-the-cli-in-rust-as-a-semantics-preserving-port.md), decision 7).**
 No benchmark result stops the program, blocks a command from going native, or holds the cutover.
 The owner set this on 2026-09-27: Rust is the right implementation, and interim numbers are
 information, not a verdict. A result that is slower than the JavaScript CLI becomes an
@@ -15,15 +15,15 @@ information, not a verdict. A result that is slower than the JavaScript CLI beco
 | # | When | What it shows | Status |
 | --- | --- | --- | --- |
 | 0 | Before any Rust CLI code | The JavaScript CLI baseline | **Recorded 2026-09-27** (harness `2131c6c1abbe`) |
-| 1 | After [#141](https://github.com/jwh3times/vcs-lab/issues/141), with every command delegated | The cost of the delegating shell on top of the JavaScript CLI | **Recorded 2026-09-28** (harness `2131c6c1abbe`, source `1e61159`) |
-| 2 | After [#144](https://github.com/jwh3times/vcs-lab/issues/144), read-only commands native | The first native whole-command numbers | Pending |
-| 3 | After [#145](https://github.com/jwh3times/vcs-lab/issues/145), metadata writes | Note writes, envelopes, init and commit | Pending |
-| 4 | After [#146](https://github.com/jwh3times/vcs-lab/issues/146), landing | Compact landing and cherry-pick | Pending |
-| 5 | After [#147](https://github.com/jwh3times/vcs-lab/issues/147), forecast and reconcile | Forecasts on both engines, and reconciliation | Pending |
-| 6 | After [#148](https://github.com/jwh3times/vcs-lab/issues/148), causal rebase | Rebase planning, forecast and execution | Pending |
-| 7 | After [#149](https://github.com/jwh3times/vcs-lab/issues/149), workspaces and specs | Workspace lifecycle and spec merge | Pending |
-| 8 | After [#150](https://github.com/jwh3times/vcs-lab/issues/150), the packaged install | Startup through the npm-installed command, including any launcher | Pending |
-| 9 | At [#152](https://github.com/jwh3times/vcs-lab/issues/152), the cutover | The full picture with no Node on the path | Pending |
+| 1 | After [#141](https://github.com/jwh3times/causet/issues/141), with every command delegated | The cost of the delegating shell on top of the JavaScript CLI | **Recorded 2026-09-28** (harness `2131c6c1abbe`, source `1e61159`) |
+| 2 | After [#144](https://github.com/jwh3times/causet/issues/144), read-only commands native | The first native whole-command numbers | Pending |
+| 3 | After [#145](https://github.com/jwh3times/causet/issues/145), metadata writes | Note writes, envelopes, init and commit | Pending |
+| 4 | After [#146](https://github.com/jwh3times/causet/issues/146), landing | Compact landing and cherry-pick | Pending |
+| 5 | After [#147](https://github.com/jwh3times/causet/issues/147), forecast and reconcile | Forecasts on both engines, and reconciliation | Pending |
+| 6 | After [#148](https://github.com/jwh3times/causet/issues/148), causal rebase | Rebase planning, forecast and execution | Pending |
+| 7 | After [#149](https://github.com/jwh3times/causet/issues/149), workspaces and specs | Workspace lifecycle and spec merge | Pending |
+| 8 | After [#150](https://github.com/jwh3times/causet/issues/150), the packaged install | Startup through the npm-installed command, including any launcher | Pending |
+| 9 | At [#152](https://github.com/jwh3times/causet/issues/152), the cutover | The full picture with no Node on the path | Pending |
 
 ## Procedure
 
@@ -237,7 +237,7 @@ A checkpoint is recorded only if all of these hold:
    - Part C's per-phase table;
    - the power plan and Defender state;
    - **Findings**: what changed since the previous checkpoint and why, as far as it is known.
-2. Post the raw evidence on [#151](https://github.com/jwh3times/vcs-lab/issues/151), one comment
+2. Post the raw evidence on [#151](https://github.com/jwh3times/causet/issues/151), one comment
    per file:
    - the Part A JSON;
    - the Part B log's tables;
@@ -280,7 +280,7 @@ A checkpoint is recorded only if all of these hold:
 
 ### The CI companion: hosted runners
 
-[`.github/workflows/perf.yml`](https://github.com/jwh3times/vcs-lab/blob/main/.github/workflows/perf.yml)
+[`.github/workflows/perf.yml`](https://github.com/jwh3times/causet/blob/main/.github/workflows/perf.yml)
 runs Part A on GitHub-hosted **Windows and Ubuntu** runners, with the Rust CLI added automatically
 once the workspace builds a `vlab` binary. It runs on these triggers:
 
@@ -297,7 +297,7 @@ hardware can differ from run to run. So:
 | Byte equality, exit status, Git process counts (per platform; see below) | Rust against JavaScript, native against Git engine, each command against its Git floor (as ratios) | Absolute milliseconds, or comparisons between two hosted runs |
 
 **Process counts are exact per platform.** This was verified on the first hosted run
-([36327659099](https://github.com/jwh3times/vcs-lab/actions/runs/36327659099)).
+([36327659099](https://github.com/jwh3times/causet/actions/runs/36327659099)).
 - The hosted Windows runner matched checkpoint 0 on `lab-windows-a` on **all 52** JavaScript CLI
   counts, on different hardware under unknown load.
 - Ubuntu launches more processes for 16 commands, for example `metadata status` 13 instead of 10,
@@ -488,10 +488,10 @@ The clone is at `v0.18.0` with notes `4089785` (146 accepted records, no resolut
 #### Findings
 
 - **A native answer costs less than Git's own startup.** `cst --version` takes **16.6 ms**, against 104.6 ms for the JavaScript CLI, 25.9 ms for `git --version` and 43.6 ms for a bare `node -e 0`: 64% of the Git floor, and 6.3 times faster than the JavaScript CLI. `--help` is 15.8 ms against 103.2 ms. This is the startup cost checkpoint 0 said the port would remove, measured on the first commands to go native.
-- **Delegation costs about one process start.** Across the 50 delegated measurements the Rust CLI is a median **10.6 ms** slower than the JavaScript CLI called directly. On Windows it spawns Node and waits; on POSIX it `exec`s Node and adds no process. Only three measurements exceed both sides' IQR, and they are the fastest, least noisy reads: `resolve list --json` (native) on the real and scale fixtures, and `audit identity --json` (native) on scale, each about +10.5 ms. They are filed as [#165](https://github.com/jwh3times/vcs-lab/issues/165), which each port removes for its own commands. The widest differences in either direction (−100 to +39 ms) are the 1.3–4 s writes, where they are well within those commands' IQRs.
+- **Delegation costs about one process start.** Across the 50 delegated measurements the Rust CLI is a median **10.6 ms** slower than the JavaScript CLI called directly. On Windows it spawns Node and waits; on POSIX it `exec`s Node and adds no process. Only three measurements exceed both sides' IQR, and they are the fastest, least noisy reads: `resolve list --json` (native) on the real and scale fixtures, and `audit identity --json` (native) on scale, each about +10.5 ms. They are filed as [#165](https://github.com/jwh3times/causet/issues/165), which each port removes for its own commands. The widest differences in either direction (−100 to +39 ms) are the 1.3–4 s writes, where they are well within those commands' IQRs.
 - **Delegation changes nothing else.** Git process counts are identical to the JavaScript CLI on all 52 measurements, and every deterministic read printed identical bytes across samples, engines and implementations.
 - **The JavaScript CLI measured 0–12% slower than at checkpoint 0**, with the same harness and fixtures (for example, real `metadata status --json` [git] 464 → 504 ms). This host had 5.7 GiB free against 13.2 GiB at checkpoint 0. Part B, which checks the same phases against the committed baseline, reports no regression, so this is host state rather than a code change. Compare the `rust` and `js` columns within this run.
-- **Optimization issues:** [#165](https://github.com/jwh3times/vcs-lab/issues/165).
+- **Optimization issues:** [#165](https://github.com/jwh3times/causet/issues/165).
 
 ### Checkpoint 0: the JavaScript CLI baseline (2026-09-27)
 

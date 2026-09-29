@@ -1,6 +1,6 @@
 # Scope the project board's auto-add workflow to this repository
 
-Procedure for [issue #115](https://github.com/jwh3times/vcs-lab/issues/115).
+Procedure for [issue #115](https://github.com/jwh3times/causet/issues/115).
 The issue is the record of ownership, status, and completion evidence; this page
 is the execution instruction.
 
@@ -27,10 +27,10 @@ items on a 67-item board.
 2. Open the **⋯** menu at the top right, then **Workflows**.
 3. Select **Auto-add to project** in the left-hand list.
 4. Read its filter. It should restrict to this repository — a filter of the form
-   `is:issue is:open repo:jwh3times/vcs-lab`, or the equivalent repository
+   `is:issue is:open repo:jwh3times/causet`, or the equivalent repository
    selector the UI presents.
 5. If it names another repository, or names none, set it to
-   `jwh3times/vcs-lab` and **Save**.
+   `jwh3times/causet` and **Save**.
 6. Select **Auto-add sub-issues to project** and check it the same way. A
    sub-issue of a foreign parent would otherwise arrive by the same route.
 
@@ -51,7 +51,7 @@ issue.
      | jq -r '[.items[] | select(.content.url) | (.content.url | capture("github.com/(?<r>[^/]+/[^/]+)/").r)] | group_by(.) | map({repo: .[0], n: length})'
    ```
 
-   Expected: a single entry, `jwh3times/vcs-lab`.
+   Expected: a single entry, `jwh3times/causet`.
 
 3. If a foreign item is present, confirm it is on its own board before removing
    it, so nothing is lost:
@@ -74,7 +74,7 @@ issue.
 
 ## Completion evidence
 
-Attach to [#115](https://github.com/jwh3times/vcs-lab/issues/115):
+Attach to [#115](https://github.com/jwh3times/causet/issues/115):
 
 - which workflow was changed, and to what — or that it was disabled;
 - the `gh project item-list` grouping output showing one repository;

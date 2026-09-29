@@ -1,6 +1,6 @@
 # Record the identified Windows benchmark baseline
 
-Canonical work item: [#22](https://github.com/jwh3times/vcs-lab/issues/22).
+Canonical work item: [#22](https://github.com/jwh3times/causet/issues/22).
 
 **Completed 2026-09-09.** `lab-windows-a` was recorded on the quiet Windows host and qualifies: reference `hosts.lab-windows-a`, `latencySkipped` false, 30 comparisons passing and none skipped. Evidence is on the issue. This procedure stays in force for the next re-record; substitute the assigned label wherever the steps below name one, and note that the expected publication count is now 42 rather than the 41 these steps were written against.
 
@@ -20,7 +20,7 @@ Verification: An identified baseline and passing matching-host check must exist.
 
 Failure handling and cleanup: On unexpected growth, preserve output and investigate before re-recording. Benchmark fixtures normally clean themselves; remove only identified disposable leftovers after evidence is retained.
 
-Completion: attach the evidence/decision to [issue #22](https://github.com/jwh3times/vcs-lab/issues/22), resolve its human-action label when satisfied, update the private board, and point the Human TODO entry to the completed outcome.
+Completion: attach the evidence/decision to [issue #22](https://github.com/jwh3times/causet/issues/22), resolve its human-action label when satisfied, update the private board, and point the Human TODO entry to the completed outcome.
 
 Publish only evidence suitable for the public issue/wiki. Redact private paths, repository content, and credentials from shared output. Sensitive vulnerability findings belong in a draft security advisory.
 

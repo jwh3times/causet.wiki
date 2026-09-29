@@ -1,6 +1,6 @@
 # Windows-only release latency qualification
 
-Canonical work item: [#68](https://github.com/jwh3times/vcs-lab/issues/68).
+Canonical work item: [#68](https://github.com/jwh3times/causet/issues/68).
 
 The maintainer selected Windows-only latency qualification for current releases.
 The matching identified `lab-windows-a` machine is the qualification host. Linux
@@ -24,7 +24,7 @@ candidate checkout, Node 20+, Git 2.40+, and the hardware/settings recorded unde
 3. Verify the reference is `hosts.lab-windows-a`, `latencySkipped` is false, and
    comparisons pass. Retain the candidate, toolchain, and output as issue/CI
    evidence outside the tracked source tree.
-4. Complete the remaining [release gates](https://github.com/jwh3times/vcs-lab/blob/main/docs/testing.md#release-gate),
+4. Complete the remaining [release gates](https://github.com/jwh3times/causet/blob/main/docs/testing.md#release-gate),
    including the Windows/POSIX functional matrix. A Windows latency pass supplies
    no Linux latency or production-budget claim.
 
@@ -55,7 +55,7 @@ runner or Linux container sharing the Windows host cannot qualify latency.
 
 Completion evidence for #68 is the maintainer's Windows-only decision plus the
 delivered testing contract. This does not complete the separate evidence work in
-[#42](https://github.com/jwh3times/vcs-lab/issues/42).
+[#42](https://github.com/jwh3times/causet/issues/42).
 
 Publish only public-safe evidence. Redact private paths and credentials.
 

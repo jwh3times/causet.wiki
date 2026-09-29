@@ -16,8 +16,8 @@ cost without printing note payloads. The retained benchmark remains the source
 of automated regression limits; a process reduction alone does not qualify a
 production latency budget.
 
-[Architecture and safety rules](https://github.com/jwh3times/vcs-lab/blob/main/docs/architecture.md#142-invocation-scoped-session)
-describe the implementation. [Issue #73](https://github.com/jwh3times/vcs-lab/issues/73)
+[Architecture and safety rules](https://github.com/jwh3times/causet/blob/main/docs/architecture.md#142-invocation-scoped-session)
+describe the implementation. [Issue #73](https://github.com/jwh3times/causet/issues/73)
 holds the delivery and measurement evidence.
 
 [Home](Home)

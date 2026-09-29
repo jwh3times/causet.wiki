@@ -1,14 +1,14 @@
 # Decide the lifetime of published causal dependencies
 
 **Decision completed on 2026-09-09.** The maintainer explicitly accepted
-ADR-0025 and authorized implementation. The [recorded acceptance](https://github.com/jwh3times/vcs-lab/issues/49#issuecomment-5609611830)
+ADR-0025 and authorized implementation. The [recorded acceptance](https://github.com/jwh3times/causet/issues/49#issuecomment-5609611830)
 cleared the contract gate. The implementation is merged in
-[PR #75](https://github.com/jwh3times/vcs-lab/pull/75), and #49 is closed.
+[PR #75](https://github.com/jwh3times/causet/pull/75), and #49 is closed.
 See [Causal object retention](Causal-object-retention) for historical backfill
 and transfer instructions. No further human decision is required for this item.
 The decision procedure below is retained as the historical execution record.
 
-Canonical work item: [#49](https://github.com/jwh3times/vcs-lab/issues/49).
+Canonical work item: [#49](https://github.com/jwh3times/causet/issues/49).
 Owner role: repository maintainer.
 
 When required: before changing live object-retention persistence. This prerequisite
@@ -18,8 +18,8 @@ available as the historical record.
 
 ## Prerequisites
 
-Read [ADR-0025](https://github.com/jwh3times/vcs-lab/blob/main/docs/adr/0025-retain-the-object-closure-of-published-causal-facts.md)
-and the [reproduction evidence on #49](https://github.com/jwh3times/vcs-lab/issues/49#issuecomment-5607710237).
+Read [ADR-0025](https://github.com/jwh3times/causet/blob/main/docs/adr/0025-retain-the-object-closure-of-published-causal-facts.md)
+and the [reproduction evidence on #49](https://github.com/jwh3times/causet/issues/49#issuecomment-5607710237).
 GitHub access to comment on the issue or PR is sufficient. No live repository
 cleanup or destructive experiment is needed to make this decision.
 

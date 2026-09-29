@@ -1,13 +1,13 @@
 # Rename the repository and the project board to causet
 
-Canonical issue: [#168](https://github.com/jwh3times/vcs-lab/issues/168). Decided by
-[ADR-0039](https://github.com/jwh3times/vcs-lab/blob/main/docs/adr/0039-migrate-vcs-lab-identifiers-to-causet-without-rewriting-records.md)
+Canonical issue: [#168](https://github.com/jwh3times/causet/issues/168). Decided by
+[ADR-0039](https://github.com/jwh3times/causet/blob/main/docs/adr/0039-migrate-vcs-lab-identifiers-to-causet-without-rewriting-records.md)
 §7, step 5.
 
 ## Purpose and owner
 
 The product is causet, and its records, refs and command already carry the name (#159). This
-renames the last two things only the owner can: the GitHub repository `jwh3times/vcs-lab` becomes
+renames the last two things only the owner can: the GitHub repository `jwh3times/causet` becomes
 `jwh3times/causet`, and project 7 becomes "causet".
 
 - **Owner role:** repository admin and owner of project 7.
@@ -25,7 +25,7 @@ renames the last two things only the owner can: the GitHub repository `jwh3times
 ## Steps
 
 1. **Rename the repository.** Open
-   `https://github.com/jwh3times/vcs-lab/settings`, then General, then *Repository name*. Enter
+   `https://github.com/jwh3times/causet/settings`, then General, then *Repository name*. Enter
    `causet` and choose **Rename**.
    - **Expected:** the page reloads at `https://github.com/jwh3times/causet/settings`.
 2. **Rename the project.** Open `https://github.com/users/jwh3times/projects/7/settings`. Set
@@ -53,7 +53,7 @@ renames the last two things only the owner can: the GitHub repository `jwh3times
 
 ```bash
 gh repo view jwh3times/causet --json nameWithOwner,url,visibility
-git ls-remote https://github.com/jwh3times/vcs-lab.git HEAD      # still answers through the redirect
+git ls-remote https://github.com/jwh3times/causet.git HEAD      # still answers through the redirect
 git -C <each checkout> remote get-url origin                     # https://github.com/jwh3times/causet.git
 ```
 
@@ -73,9 +73,9 @@ git -C <each checkout> remote get-url origin                     # https://githu
 
 1. Comment "renamed" on #168 with the verification output.
 2. An agent then updates the in-repository links in one PR linked from #168:
-   - `github.com/jwh3times/vcs-lab` becomes `github.com/jwh3times/causet` in the README, `docs/`,
+   - `github.com/jwh3times/causet` becomes `github.com/jwh3times/causet` in the README, `docs/`,
      `package.json` (`repository`, `homepage`, `bugs`, which npm provenance requires before the
      next publish), badges, and this wiki's absolute links;
-   - "vcs-lab project board" becomes "causet project board".
+   - "causet project board" becomes "causet project board".
 3. When that PR lands, remove `human-action-required` from #168, close it, set its board card to
    Done, and mark it done in [Human TODO](human-todo).

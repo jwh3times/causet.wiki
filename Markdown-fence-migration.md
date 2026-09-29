@@ -1,8 +1,8 @@
 # Fence-aware Markdown indexing and migration
 
-The [ADR-0026 contract](https://github.com/jwh3times/vcs-lab/blob/main/docs/adr/0026-version-fence-aware-markdown-boundaries.md)
+The [ADR-0026 contract](https://github.com/jwh3times/causet/blob/main/docs/adr/0026-version-fence-aware-markdown-boundaries.md)
 defines parser v2 and manifest v4, delivered for
-[#51](https://github.com/jwh3times/vcs-lab/issues/51).
+[#51](https://github.com/jwh3times/causet/issues/51).
 
 Supported backtick and tilde fences suppress heading and requirement entities.
 Historical manifests retain their original parser view until explicitly indexed.
@@ -32,7 +32,7 @@ source before retrying. `--force` does not bypass verification. Do not delete a
 sidecar to manufacture a migration with new identities. Review recovery against
 the saved commit; never discard unrelated work.
 
-[Shared conformance fixtures](https://github.com/jwh3times/vcs-lab/blob/main/docs/semantic-conformance/README.md)
+[Shared conformance fixtures](https://github.com/jwh3times/causet/blob/main/docs/semantic-conformance/README.md)
 cover both corrected parser v2 behavior and historical views.
 
 [Home](Home)

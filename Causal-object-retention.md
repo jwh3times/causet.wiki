@@ -7,8 +7,8 @@ Branch deletion, operation abort, and Git garbage collection do not expire these
 objects. Retained receipts prove coverage only when their attachments are
 reachable from the selected target.
 
-The lifetime policy is [ADR-0025](https://github.com/jwh3times/vcs-lab/blob/main/docs/adr/0025-retain-the-object-closure-of-published-causal-facts.md),
-implemented by [PR #75](https://github.com/jwh3times/vcs-lab/pull/75).
+The lifetime policy is [ADR-0025](https://github.com/jwh3times/causet/blob/main/docs/adr/0025-retain-the-object-closure-of-published-causal-facts.md),
+implemented by [PR #75](https://github.com/jwh3times/causet/pull/75).
 
 ## Existing repositories
 

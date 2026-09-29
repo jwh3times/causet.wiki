@@ -4,7 +4,7 @@ Benchmark latency is specific to a machine. Select an explicit, stable host
 label when checking or recording a baseline; `linux` or `win32` alone does not
 establish which machine produced a measurement.
 
-The [repository testing guide](https://github.com/jwh3times/vcs-lab/blob/main/docs/testing.md#benchmark-regression-check)
+The [repository testing guide](https://github.com/jwh3times/causet/blob/main/docs/testing.md#benchmark-regression-check)
 is the authoritative contract. This page explains the everyday workflow.
 
 ## Check an existing baseline
@@ -72,19 +72,19 @@ explicit migration instead of silently dropping data or relaxing limits.
 
 Maintainers must establish identified baselines on the actual qualification
 machines before using latency as release evidence. The Windows re-record in
-[#22](https://github.com/jwh3times/vcs-lab/issues/22) established `lab-windows-a`.
+[#22](https://github.com/jwh3times/causet/issues/22) established `lab-windows-a`.
 Current releases qualify latency on that matching Windows machine only, as
-selected in [#68](https://github.com/jwh3times/vcs-lab/issues/68). The Linux
+selected in [#68](https://github.com/jwh3times/causet/issues/68). The Linux
 commands above illustrate a future recording; no identified Linux baseline
 exists. Linux latency is unqualified, while Windows/POSIX functional release
 testing remains required. See the [qualification procedure](Human-action-68)
 for current checks and the evidence needed to add Linux coverage. Real-repository,
 multi-host evidence and budget ratification remain in
-[#42](https://github.com/jwh3times/vcs-lab/issues/42). These issues carry progress
+[#42](https://github.com/jwh3times/causet/issues/42). These issues carry progress
 and acceptance criteria. A successful synthetic benchmark does not ratify
 production budgets.
 
-- [README usage](https://github.com/jwh3times/vcs-lab/blob/main/README.md#measuring-the-compatibility-layer)
-- [Testing and release qualification](https://github.com/jwh3times/vcs-lab/blob/main/docs/testing.md#benchmark-regression-check)
-- [ADR-0017 identified-host amendment](https://github.com/jwh3times/vcs-lab/blob/main/docs/adr/0017-commit-a-per-host-benchmark-baseline-with-an-automated-regression-check.md#identified-host-amendment-2026-09-06)
-- [Host-selection fix #52](https://github.com/jwh3times/vcs-lab/issues/52)
+- [README usage](https://github.com/jwh3times/causet/blob/main/README.md#measuring-the-compatibility-layer)
+- [Testing and release qualification](https://github.com/jwh3times/causet/blob/main/docs/testing.md#benchmark-regression-check)
+- [ADR-0017 identified-host amendment](https://github.com/jwh3times/causet/blob/main/docs/adr/0017-commit-a-per-host-benchmark-baseline-with-an-automated-regression-check.md#identified-host-amendment-2026-09-06)
+- [Host-selection fix #52](https://github.com/jwh3times/causet/issues/52)

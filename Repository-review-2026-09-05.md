@@ -8,26 +8,26 @@ The repository substantially implements its Git-backed laboratory goal. Its arch
 
 | Work item | Finding | Evidence | Severity |
 | --- | --- | --- | --- |
-| [#46](https://github.com/jwh3times/vcs-lab/issues/46) | Repository-backed verifier accepts a bundle omitting all source changes | Disposable-repository reproduction | High |
-| [#47](https://github.com/jwh3times/vcs-lab/issues/47) | Concurrent successful workspace creates lose a registry entry | Deterministic two-process checkout-hook interleaving | High |
-| [#48](https://github.com/jwh3times/vcs-lab/issues/48) | Archive/restore deletes a clean unfinished operation journal | Existing before-publish fault injection plus lifecycle commands | High |
-| [#49](https://github.com/jwh3times/vcs-lab/issues/49) | Source-history GC invalidates a completed hard-squash receipt | Branch deletion, explicit reflog expiry and GC in a disposable fixture | High |
-| [#50](https://github.com/jwh3times/vcs-lab/issues/50) | Repeated cherry-pick of an ordinary Git origin fails instead of no-op | Two real CLI invocations; pending empty cherry-pick remains | Medium |
-| [#51](https://github.com/jwh3times/vcs-lab/issues/51) | Fenced-code comments become semantic headings and alter merge boundaries | Indexed committed Markdown and three-way merge reproduction | Medium |
-| [#52](https://github.com/jwh3times/vcs-lab/issues/52) | Per-host baseline selection identifies only the OS | Source inspection; measured run does not establish hardware identity | Medium |
+| [#46](https://github.com/jwh3times/causet/issues/46) | Repository-backed verifier accepts a bundle omitting all source changes | Disposable-repository reproduction | High |
+| [#47](https://github.com/jwh3times/causet/issues/47) | Concurrent successful workspace creates lose a registry entry | Deterministic two-process checkout-hook interleaving | High |
+| [#48](https://github.com/jwh3times/causet/issues/48) | Archive/restore deletes a clean unfinished operation journal | Existing before-publish fault injection plus lifecycle commands | High |
+| [#49](https://github.com/jwh3times/causet/issues/49) | Source-history GC invalidates a completed hard-squash receipt | Branch deletion, explicit reflog expiry and GC in a disposable fixture | High |
+| [#50](https://github.com/jwh3times/causet/issues/50) | Repeated cherry-pick of an ordinary Git origin fails instead of no-op | Two real CLI invocations; pending empty cherry-pick remains | Medium |
+| [#51](https://github.com/jwh3times/causet/issues/51) | Fenced-code comments become semantic headings and alter merge boundaries | Indexed committed Markdown and three-way merge reproduction | Medium |
+| [#52](https://github.com/jwh3times/causet/issues/52) | Per-host baseline selection identifies only the OS | Source inspection; measured run does not establish hardware identity | Medium |
 
-Related existing records have audit follow-ups: [#19](https://github.com/jwh3times/vcs-lab/issues/19) (dogfooding), [#18](https://github.com/jwh3times/vcs-lab/issues/18) (Proposed ADR versus described closure, and native fallback evidence), [#24](https://github.com/jwh3times/vcs-lab/issues/24) (known provenance publication failure), [#36](https://github.com/jwh3times/vcs-lab/issues/36) (remote verifier prerequisite), [#31](https://github.com/jwh3times/vcs-lab/issues/31) (semantic conformance), and [#42](https://github.com/jwh3times/vcs-lab/issues/42) (performance evidence). [#17](https://github.com/jwh3times/vcs-lab/issues/17) remains relevant to whole-invocation telemetry.
+Related existing records have audit follow-ups: [#19](https://github.com/jwh3times/causet/issues/19) (dogfooding), [#18](https://github.com/jwh3times/causet/issues/18) (Proposed ADR versus described closure, and native fallback evidence), [#24](https://github.com/jwh3times/causet/issues/24) (known provenance publication failure), [#36](https://github.com/jwh3times/causet/issues/36) (remote verifier prerequisite), [#31](https://github.com/jwh3times/causet/issues/31) (semantic conformance), and [#42](https://github.com/jwh3times/causet/issues/42) (performance evidence). [#17](https://github.com/jwh3times/causet/issues/17) remains relevant to whole-invocation telemetry.
 
 ### Evaluation against the documented goal
 
 | Goal | Assessment |
 | --- | --- |
-| Ordinary Git compatibility and recovery | Strong foundation; [#48](https://github.com/jwh3times/vcs-lab/issues/48)/#49 expose recovery and retention gaps. |
-| Causality across squash and rewrite | Substantially implemented with explicit exact/advisory categories; [#49](https://github.com/jwh3times/vcs-lab/issues/49)/#50 weaken durability and adoption. |
+| Ordinary Git compatibility and recovery | Strong foundation; [#48](https://github.com/jwh3times/causet/issues/48)/#49 expose recovery and retention gaps. |
+| Causality across squash and rewrite | Substantially implemented with explicit exact/advisory categories; [#49](https://github.com/jwh3times/causet/issues/49)/#50 weaken durability and adoption. |
 | Forecast and reviewed application | Strong pinning, stale checks, conflict signatures, final-tree validation, and abort tests. |
-| Parallel AI workspaces | Individual workflows work; [#47](https://github.com/jwh3times/vcs-lab/issues/47) exposes unprotected shared-registry mutation. |
-| Canonical Markdown and sparse metadata | Useful incremental indexing/migration model; [#51](https://github.com/jwh3times/vcs-lab/issues/51) needs corrected boundaries. |
-| Reliable machine contracts | Strong schema/compatibility/error/parity discipline; [#46](https://github.com/jwh3times/vcs-lab/issues/46) is a semantic validation hole. |
+| Parallel AI workspaces | Individual workflows work; [#47](https://github.com/jwh3times/causet/issues/47) exposes unprotected shared-registry mutation. |
+| Canonical Markdown and sparse metadata | Useful incremental indexing/migration model; [#51](https://github.com/jwh3times/causet/issues/51) needs corrected boundaries. |
+| Reliable machine contracts | Strong schema/compatibility/error/parity discipline; [#46](https://github.com/jwh3times/causet/issues/46) is a semantic validation hole. |
 | Evidence-led native investment | Gates are sensible; this audit supplies no proof that their entry conditions have cleared. |
 
 Strengths to preserve: separation of exact proof from advisory equivalence; explicit resolution approval; pinned object identities and final-tree equality; versioned schema and compatibility checks; deterministic competing-notes-writer coverage; optimized Git equality tests and visible fallback reasons.
@@ -46,8 +46,8 @@ Local host: Linux, Node **v26.8.1**, Git **2.55.0**.
 | `VLAB_FORECAST_ENGINE=worktree npm test` | 152 passed, 0 failed, 1 expected skip |
 | `VLAB_FORECAST_ENGINE=merge-tree npm test` | 152 passed, 0 failed, 1 expected skip |
 | `VLAB_ENGINE=native npm test` | 152 passed, 0 failed, 1 expected skip; fallback qualification only |
-| Current-commit CI | [Windows/Linux matrix and static checks passed](https://github.com/jwh3times/vcs-lab/actions/runs/33904226591) |
-| `npm run test:benchmark` | Passed selected Linux baseline; host-identification caveat in [#52](https://github.com/jwh3times/vcs-lab/issues/52) |
+| Current-commit CI | [Windows/Linux matrix and static checks passed](https://github.com/jwh3times/causet/actions/runs/33904226591) |
+| `npm run test:benchmark` | Passed selected Linux baseline; host-identification caveat in [#52](https://github.com/jwh3times/causet/issues/52) |
 | All six maintained demos | Passed in a dedicated disposable temporary root |
 | Syntax | 56 JS/MJS files passed `node --check` |
 | Documentation links, agent mirrors, whitespace | Passed |
@@ -57,9 +57,9 @@ The local full-suite runs were sequential by mode. Demo fixtures, package-instal
 
 ### Product-evidence limits and order
 
-The 93 commits reachable from this checkout have zero `Change-Id` and zero `Landing-Mode` trailers ([#19](https://github.com/jwh3times/vcs-lab/issues/19)). That does not establish absence of use elsewhere; it means this history does not demonstrate sustained use of the central workflow. Native mode currently falls back for every read ([#18](https://github.com/jwh3times/vcs-lab/issues/18)). Synthetic benchmark success and green tests do not establish the user-value conditions or justify a native fact store/service.
+The 93 commits reachable from this checkout have zero `Change-Id` and zero `Landing-Mode` trailers ([#19](https://github.com/jwh3times/causet/issues/19)). That does not establish absence of use elsewhere; it means this history does not demonstrate sustained use of the central workflow. Native mode currently falls back for every read ([#18](https://github.com/jwh3times/causet/issues/18)). Synthetic benchmark success and green tests do not establish the user-value conditions or justify a native fact store/service.
 
-Recommended sequence: correct [#46](https://github.com/jwh3times/vcs-lab/issues/46)–[#49](https://github.com/jwh3times/vcs-lab/issues/49) and the known partial-publication failure [#24](https://github.com/jwh3times/vcs-lab/issues/24), close the ordinary-Git/Markdown boundaries [#50](https://github.com/jwh3times/vcs-lab/issues/50)/#51, then collect actual branch-and-land, forecast/recovery, resolution-reuse, and corpus evidence on identified hosts. [#52](https://github.com/jwh3times/vcs-lab/issues/52) improves the measurement control. Ratify or reconcile ADR-0024's decision state through [#18](https://github.com/jwh3times/vcs-lab/issues/18). These are recommendations against the existing gates, not new native authorization.
+Recommended sequence: correct [#46](https://github.com/jwh3times/causet/issues/46)–[#49](https://github.com/jwh3times/causet/issues/49) and the known partial-publication failure [#24](https://github.com/jwh3times/causet/issues/24), close the ordinary-Git/Markdown boundaries [#50](https://github.com/jwh3times/causet/issues/50)/#51, then collect actual branch-and-land, forecast/recovery, resolution-reuse, and corpus evidence on identified hosts. [#52](https://github.com/jwh3times/causet/issues/52) improves the measurement control. Ratify or reconcile ADR-0024's decision state through [#18](https://github.com/jwh3times/causet/issues/18). These are recommendations against the existing gates, not new native authorization.
 
 **Gate B remains an evidence gate.** Populate the nine-condition table with actual schemas, hosts, runs, outcomes, and limitations before treating it as satisfied.
 
@@ -71,7 +71,7 @@ The following reproductions and scopes preserve the original review findings. Re
 
 ### Reject proof bundles that omit or misidentify source changes
 
-Work item: https://github.com/jwh3times/vcs-lab/issues/46
+Work item: https://github.com/jwh3times/causet/issues/46
 
 #### Problem and impact
 **High severity.** Repository-backed verification accepts a bundle that omits all source work. This undermines FR-PLAN-08 and the explainable-complete-plan contract; it is a validation defect independent of the deferred cryptographic trust model.
@@ -88,7 +88,7 @@ Observed: exit 0, `classification.changes: 0`, `classification.agrees: true`, `r
 #### Cause
 The repository comparison verifies only coverage evidence. Classification iterates only the supplied changes. Neither binds a complete source inventory, commit-to-Change-Id correspondence, summary counts, or bases to the repository.
 
-Source: [repository comparison](https://github.com/jwh3times/vcs-lab/blob/1969808c34c901520cf8142bc5ee45f7dce8a3f0/src/proof-bundle.js#L296), [classification loop](https://github.com/jwh3times/vcs-lab/blob/1969808c34c901520cf8142bc5ee45f7dce8a3f0/src/proof-bundle.js#L323).
+Source: [repository comparison](https://github.com/jwh3times/causet/blob/1969808c34c901520cf8142bc5ee45f7dce8a3f0/src/proof-bundle.js#L296), [classification loop](https://github.com/jwh3times/causet/blob/1969808c34c901520cf8142bc5ee45f7dce8a3f0/src/proof-bundle.js#L323).
 
 #### Acceptance criteria
 - Repository-backed verification rejects omitted, duplicate, injected, or misidentified source changes, including a correctly rehashed document.
@@ -99,12 +99,12 @@ Source: [repository comparison](https://github.com/jwh3times/vcs-lab/blob/196980
 - Update contracts/conformance and an ADR if persisted proof evidence must change.
 
 #### Gate and order
-Nothing — ready to work. Correct the existing verifier before treating [#36](https://github.com/jwh3times/vcs-lab/issues/36)'s remote verifier as established. No native engine, signature service, or Gate B work is required.
+Nothing — ready to work. Correct the existing verifier before treating [#36](https://github.com/jwh3times/causet/issues/36)'s remote verifier as established. No native engine, signature service, or Gate B work is required.
 
 
 ### Serialize workspace registry mutations to prevent lost concurrent registrations
 
-Work item: https://github.com/jwh3times/vcs-lab/issues/47
+Work item: https://github.com/jwh3times/causet/issues/47
 
 #### Problem and impact
 **High severity.** Two successful `workspace create` invocations can leave two Git worktrees but only one registered workspace. The missing entry loses its stable workspace ID, owner/focus, and lifecycle context. This affects the central parallel-agent workflow (FR-WS-01/04, GP-06).
@@ -121,7 +121,7 @@ Observed: both exit 0; `git worktree list --porcelain` lists `a` and `b`; `<comm
 #### Cause
 Create reads the full registry before materialization and writes its stale snapshot afterwards. Atomic JSON rename prevents torn writes but does not serialize read-modify-write. Other lifecycle mutations share the same whole-registry write pattern.
 
-Source: [createWorkspace](https://github.com/jwh3times/vcs-lab/blob/1969808c34c901520cf8142bc5ee45f7dce8a3f0/src/workspaces.js#L253), [atomic JSON writer](https://github.com/jwh3times/vcs-lab/blob/1969808c34c901520cf8142bc5ee45f7dce8a3f0/src/store.js#L73).
+Source: [createWorkspace](https://github.com/jwh3times/causet/blob/1969808c34c901520cf8142bc5ee45f7dce8a3f0/src/workspaces.js#L253), [atomic JSON writer](https://github.com/jwh3times/causet/blob/1969808c34c901520cf8142bc5ee45f7dce8a3f0/src/store.js#L73).
 
 #### Acceptance criteria
 - Serialize the full registry read-modify-write sequence across all registry writers, with defined behavior for failed materialization.
@@ -136,7 +136,7 @@ Nothing — ready to work. A local registry fix does not require a daemon, nativ
 
 ### Prevent workspace archive from deleting an unfinished operation journal
 
-Work item: https://github.com/jwh3times/vcs-lab/issues/48
+Work item: https://github.com/jwh3times/causet/issues/48
 
 #### Problem and impact
 **High severity.** A clean working tree can still contain an unfinished vlab operation. Archive removes its Git administrative directory and private journal, losing the information needed for vlab recovery/publication. This violates GP-10, NFR-DUR-02, and the reversible lifecycle intent of ADR-0012.
@@ -150,7 +150,7 @@ Work item: https://github.com/jwh3times/vcs-lab/issues/48
 
 Observed: archive and restore both exit 0. After restore, reconciliation status is `{"active":false,"state":"idle"}`. The retained branch is present, but the journal and vlab abort context have disappeared.
 
-Source: [archive preflight and removal](https://github.com/jwh3times/vcs-lab/blob/1969808c34c901520cf8142bc5ee45f7dce8a3f0/src/workspaces.js#L467), [private reconciliation state](https://github.com/jwh3times/vcs-lab/blob/1969808c34c901520cf8142bc5ee45f7dce8a3f0/src/reconcile-state.js#L11).
+Source: [archive preflight and removal](https://github.com/jwh3times/causet/blob/1969808c34c901520cf8142bc5ee45f7dce8a3f0/src/workspaces.js#L467), [private reconciliation state](https://github.com/jwh3times/causet/blob/1969808c34c901520cf8142bc5ee45f7dce8a3f0/src/reconcile-state.js#L11).
 
 #### Acceptance criteria
 - Archive checks reconciliation/rebase journals before removal, even with a clean index/worktree.
@@ -165,7 +165,7 @@ Nothing — ready to work. The minimal safe refusal implements existing recovery
 
 ### Retain Git objects required to validate completed hard-squash receipts
 
-Work item: https://github.com/jwh3times/vcs-lab/issues/49
+Work item: https://github.com/jwh3times/causet/issues/49
 
 #### Problem and impact
 **High severity.** A hard-squash receipt remains in notes while its required source commits can be collected. Validation then quarantines the completed receipt. Retaining causality after topology loss is a central product goal (FR-LAND-03/04, GP-01, NFR-DUR-01).
@@ -184,7 +184,7 @@ The explicit expiration/GC accelerates eventual cleanup of unreferenced history.
 #### Cause and scope
 The note's JSON references do not make its referenced commits reachable to Git GC. Publication attaches the receipt to the landing but creates no source-retention edge. Export constructs retention parents for its envelope; that does not establish a durable local publication-time retention contract.
 
-Source: [landing publication](https://github.com/jwh3times/vcs-lab/blob/1969808c34c901520cf8142bc5ee45f7dce8a3f0/src/landings.js#L69), [required-object acceptance](https://github.com/jwh3times/vcs-lab/blob/1969808c34c901520cf8142bc5ee45f7dce8a3f0/src/metadata.js#L781), [export retention](https://github.com/jwh3times/vcs-lab/blob/1969808c34c901520cf8142bc5ee45f7dce8a3f0/src/metadata-transfer.js#L204).
+Source: [landing publication](https://github.com/jwh3times/causet/blob/1969808c34c901520cf8142bc5ee45f7dce8a3f0/src/landings.js#L69), [required-object acceptance](https://github.com/jwh3times/causet/blob/1969808c34c901520cf8142bc5ee45f7dce8a3f0/src/metadata.js#L781), [export retention](https://github.com/jwh3times/causet/blob/1969808c34c901520cf8142bc5ee45f7dce8a3f0/src/metadata-transfer.js#L204).
 
 #### Acceptance criteria
 - Specify and implement a durable retention strategy for the object closure required by accepted completed facts.
@@ -199,7 +199,7 @@ Contract needed: accept the retention/lifecycle decision in an ADR before changi
 
 ### Honor receipt-backed duplicate suppression for cherry-picks of ordinary Git commits
 
-Work item: https://github.com/jwh3times/vcs-lab/issues/50
+Work item: https://github.com/jwh3times/causet/issues/50
 
 #### Problem and impact
 **Medium severity.** Repeating a vlab cherry-pick of a Git-authored commit without a `Change-Id` does not return the expected covered-change no-op. It leaves a pending empty cherry-pick. This is an adoption/coverage inconsistency involving FR-ID-04/05.
@@ -215,7 +215,7 @@ Observed: exit 1, `vcs-lab.error/v1` with `code: conflict-blocked`, Git reports 
 #### Cause
 The origin obtains the documented `git:<oid>` fallback. `coveredChangeIds` scans only Change-Id/Absorbs trailers and ignores the exact application record created by the first invocation. The standalone cherry-pick path therefore differs from the richer causal coverage machinery.
 
-Source: [coverage scan and no-op guard](https://github.com/jwh3times/vcs-lab/blob/1969808c34c901520cf8142bc5ee45f7dce8a3f0/src/operations.js#L89).
+Source: [coverage scan and no-op guard](https://github.com/jwh3times/causet/blob/1969808c34c901520cf8142bc5ee45f7dce8a3f0/src/operations.js#L89).
 
 #### Acceptance criteria
 - A second pick of an exactly covered ordinary-Git origin returns a no-op and leaves HEAD/index/worktree/Git operation state unchanged.
@@ -230,7 +230,7 @@ Nothing — ready to work.
 
 ### Make semantic Markdown boundaries aware of fenced code blocks
 
-Work item: https://github.com/jwh3times/vcs-lab/issues/51
+Work item: https://github.com/jwh3times/causet/issues/51
 
 #### Problem and impact
 **Medium severity.** The semantic parser treats a `#` comment inside fenced code as a document heading. That creates false merge units and can change code-example bytes during semantic rendering, weakening FR-SPEC-01/02/08 and the conservative section-level merge contract.
@@ -258,7 +258,7 @@ Observed:
 
 Both edits belong to one actual Markdown heading section. The parser's regex has no fence state.
 
-Source: [parseBlocks](https://github.com/jwh3times/vcs-lab/blob/1969808c34c901520cf8142bc5ee45f7dce8a3f0/src/specs.js#L37), [rendering](https://github.com/jwh3times/vcs-lab/blob/1969808c34c901520cf8142bc5ee45f7dce8a3f0/src/specs.js#L1001).
+Source: [parseBlocks](https://github.com/jwh3times/causet/blob/1969808c34c901520cf8142bc5ee45f7dce8a3f0/src/specs.js#L37), [rendering](https://github.com/jwh3times/causet/blob/1969808c34c901520cf8142bc5ee45f7dce8a3f0/src/specs.js#L1001).
 
 #### Acceptance criteria
 - Fenced code content does not create heading or requirement entities.
@@ -266,7 +266,7 @@ Source: [parseBlocks](https://github.com/jwh3times/vcs-lab/blob/1969808c34c90152
 - Same-section divergent edits remain blocked according to the conservative contract.
 - Rendering preserves code-block bytes except explicitly documented normalization.
 - Specify versioning/migration for entity boundaries affected by the correction before changing the frozen parser behavior.
-- Feed these fixtures into the semantic-merge conformance work in [#31](https://github.com/jwh3times/vcs-lab/issues/31); no second-format adapter is needed for this fix.
+- Feed these fixtures into the semantic-merge conformance work in [#31](https://github.com/jwh3times/causet/issues/31); no second-format adapter is needed for this fix.
 
 #### Gate
 Contract needed: agree corrected parser boundaries and version/migration treatment before implementation. Contract and reproduction work can begin now.
@@ -274,7 +274,7 @@ Contract needed: agree corrected parser boundaries and version/migration treatme
 
 ### Key benchmark baselines by an identified host instead of operating system alone
 
-Work item: https://github.com/jwh3times/vcs-lab/issues/52
+Work item: https://github.com/jwh3times/causet/issues/52
 
 For implemented behavior and current commands, see [Benchmark host baselines](Benchmark-host-baselines). The finding below describes the assessed commit.
 
@@ -283,7 +283,7 @@ For implemented behavior and current commands, see [Benchmark host baselines](Be
 
 This can make release regression decisions reflect host differences instead of code changes, and weakens the representative-host evidence used by NFR-PERF-06 and ADR-0017.
 
-Source: [host key](https://github.com/jwh3times/vcs-lab/blob/1969808c34c901520cf8142bc5ee45f7dce8a3f0/scripts/benchmark-regression.mjs#L66), [baseline selection](https://github.com/jwh3times/vcs-lab/blob/1969808c34c901520cf8142bc5ee45f7dce8a3f0/scripts/benchmark-regression.mjs#L542).
+Source: [host key](https://github.com/jwh3times/causet/blob/1969808c34c901520cf8142bc5ee45f7dce8a3f0/scripts/benchmark-regression.mjs#L66), [baseline selection](https://github.com/jwh3times/causet/blob/1969808c34c901520cf8142bc5ee45f7dce8a3f0/scripts/benchmark-regression.mjs#L542).
 
 #### Evidence and limits
 The 2026-09-05 Linux check passed the committed `linux` entry recorded on 2026-09-01 (Node v22.23.2/Git 2.55.0). The audit used Node v26.8.1/Git 2.55.0. The script did not establish that this was the same physical baseline host. This issue does not claim those machines are different; it identifies the missing control.
@@ -296,9 +296,9 @@ The 2026-09-05 Linux check passed the committed `linux` entry recorded on 2026-0
 - Add comparator/selection tests using two host identities with the same OS.
 
 #### Gate
-Nothing — ready to work. Coordinate the resulting evidence contract with [#42](https://github.com/jwh3times/vcs-lab/issues/42); no new native subsystem is required.
+Nothing — ready to work. Coordinate the resulting evidence contract with [#42](https://github.com/jwh3times/causet/issues/42); no new native subsystem is required.
 
 
 ## Original publication
 
-[Audit assessment and validation record on issue 41](https://github.com/jwh3times/vcs-lab/issues/41#issuecomment-5552358210).
+[Audit assessment and validation record on issue 41](https://github.com/jwh3times/causet/issues/41#issuecomment-5552358210).

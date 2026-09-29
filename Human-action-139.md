@@ -1,13 +1,13 @@
 # Set up npm publishing for @holland-vip/causet
 
-Procedure for [issue #139](https://github.com/jwh3times/vcs-lab/issues/139). The issue is the
+Procedure for [issue #139](https://github.com/jwh3times/causet/issues/139). The issue is the
 record of ownership, status and completion evidence; this page is the execution instruction.
 
 **Owner role:** the repository owner (`jwh3times`), who owns the npm account and the `holland-vip`
 organization. npm accounts, two-factor authentication, organizations and first publishes belong
 to a person, so no agent can do these steps.
 
-**What is being set up** ([ADR-0038](https://github.com/jwh3times/vcs-lab/blob/main/docs/adr/0038-deliver-the-rust-cli-through-per-platform-npm-packages-linked-without-node.md) §4 and its 2026-09-28 amendment):
+**What is being set up** ([ADR-0038](https://github.com/jwh3times/causet/blob/main/docs/adr/0038-deliver-the-rust-cli-through-per-platform-npm-packages-linked-without-node.md) §4 and its 2026-09-28 amendment):
 
 | Package | Scope | Contains | First published |
 | --- | --- | --- | --- |
@@ -138,7 +138,7 @@ commit or a CI log.
 
 ## Completion evidence
 
-Record on [#139](https://github.com/jwh3times/vcs-lab/issues/139):
+Record on [#139](https://github.com/jwh3times/causet/issues/139):
 - the published names and versions, with their npm links;
 - for step 5, confirmation (a screenshot or a written statement) that each package's trusted
   publisher and "disallow tokens" setting are in place.

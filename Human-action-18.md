@@ -1,8 +1,8 @@
 # Bounded native read-engine decision accepted
 
-Canonical decision: [#18](https://github.com/jwh3times/vcs-lab/issues/18).
-The maintainer accepted [ADR-0027](https://github.com/jwh3times/vcs-lab/blob/main/docs/adr/0027-bound-native-read-engine-entry-by-the-resolution-catalog-budget.md).
-Implementation is tracked separately in [#83](https://github.com/jwh3times/vcs-lab/issues/83).
+Canonical decision: [#18](https://github.com/jwh3times/causet/issues/18).
+The maintainer accepted [ADR-0027](https://github.com/jwh3times/causet/blob/main/docs/adr/0027-bound-native-read-engine-entry-by-the-resolution-catalog-budget.md).
+Implementation is tracked separately in [#83](https://github.com/jwh3times/causet/issues/83).
 
 ## Decision and scope
 
