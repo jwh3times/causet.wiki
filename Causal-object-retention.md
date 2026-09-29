@@ -1,6 +1,7 @@
 # Retain published causal history
 
-New publications retain their required Git objects under `refs/vcs-lab/retention`.
+New publications retain their required Git objects under `refs/causet/retention`
+(`refs/vcs-lab/retention` in a repository that has not run `cst migrate`; see ADR-0039).
 Notes, retention, and new resolution refs publish in one checked transaction.
 Branch deletion, operation abort, and Git garbage collection do not expire these
 objects. Retained receipts prove coverage only when their attachments are
@@ -50,11 +51,13 @@ low-level read from the same origin, fetch the notes and shared cst refs
 together, then validate:
 
 ```bash
-git fetch origin 'refs/notes/vcs-lab:refs/notes/vcs-lab' 'refs/vcs-lab/*:refs/vcs-lab/*'
+git fetch origin 'refs/notes/causet:refs/notes/causet' 'refs/causet/*:refs/causet/*'
+# from a publisher that has not migrated yet (ADR-0039):
+# git fetch origin 'refs/notes/vcs-lab:refs/notes/vcs-lab' 'refs/vcs-lab/*:refs/vcs-lab/*'
 cst metadata validate --json
 ```
 
-The notes supply the records; `refs/vcs-lab/retention` keeps their attachments
+The notes supply the records; the retention ref keeps their attachments
 and other dependencies readable, and resolution refs retain reusable result
 objects. Direct ref fetching does not provide the envelope's validation,
 conflict preview, or quarantine, so use export/import for supported transfers.

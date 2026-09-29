@@ -24,7 +24,12 @@ sustained-workload evidence by itself.
    before that review has happened. Save the Change-Id, commit, and declared
    provenance. Measure whole-process elapsed time separately from receipt fields.
 3. Push the work branch, notes, and retention root together:
-   `git push --atomic origin <work-branch> refs/notes/vcs-lab refs/vcs-lab/retention`.
+   `git push --atomic origin <work-branch> refs/notes/causet refs/causet/retention`.
+   Since 2026-09-29 this repository uses the causet names (#159, ADR-0039 §6): its
+   `refs/notes/vcs-lab` and `refs/vcs-lab/retention` on origin are frozen and must
+   never be pushed again. Push `refs/causet/retention` only from a checkout whose
+   retention ref is known to match origin's; the Windows checkout's diverged one is
+   never pushed, so from there push the branch or `main` and `refs/notes/causet` only.
    Open a PR with its issue, compatibility impact, and validation. Follow the
    ordinary review and CI policy; high-risk changes need full platform
    qualification on the source candidate. Use `Serves #N` for partial work so
@@ -42,7 +47,7 @@ sustained-workload evidence by itself.
    Confirm carried provenance names the absorbed source commit, expected actor
    declarations are retained, and validation reports no errors or warnings.
    Publish `main`, notes, and retention atomically:
-   `git push --atomic origin main refs/notes/vcs-lab refs/vcs-lab/retention`.
+   `git push --atomic origin main refs/notes/causet refs/causet/retention`.
 7. Verify remote refs and the PR's merged state. Retain public-safe source/landing
    IDs, Change-Ids, receipt IDs, carried-provenance evidence, tree equality,
    metadata validation counts, CI links, and whole-invocation measurements on
