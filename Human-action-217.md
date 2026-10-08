@@ -205,7 +205,7 @@ gh release edit v0.21.0 --repo jwh3times/causet --draft=false --latest \
 With all three packages on npm, finish [#139](https://github.com/jwh3times/causet/issues/139)
 step 5: configure a trusted publisher for each (repository `jwh3times/causet`, workflow
 `release.yml`), disallow tokens, and set the repository variable `NPM_PUBLISH` to `true`. From the
-next release the tag publishes with provenance and steps 4 here is not needed.
+next release the tag publishes with provenance, and step 4 here is not needed.
 
 ## Completion evidence
 
