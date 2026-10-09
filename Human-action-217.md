@@ -3,8 +3,8 @@
 Procedure for [issue #217](https://github.com/jwh3times/causet/issues/217). The issue is the
 record of ownership, status and completion evidence; this page is the execution instruction.
 
-**Owner role:** the repository owner (`jwh3times`), who holds the `lab-windows-a` qualification
-machine, push access for tags, and the npm `holland-vip` organization.
+**Owner role:** the repository owner (`jwh3times`), who holds push access for tags, the npm
+`holland-vip` organization, and a Windows machine for the install check.
 
 **What this completes:** v0.21.0 is the cutover of
 [ADR-0037](https://github.com/jwh3times/causet/blob/main/docs/adr/0037-reimplement-the-cli-in-rust-as-a-semantics-preserving-port.md):
