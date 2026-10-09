@@ -16,10 +16,8 @@ that does not exist.
 
 ## Prerequisites
 
-- The quiet Windows host identified as `lab-windows-a`, with a clean checkout, no competing
-  suites, and no engine or session overrides in the environment.
-- Rust 1.98.1 and the MSVC build tools on that host, to build the executable the benchmark
-  compares.
+- A Windows machine, for the install check in step 6 only. It needs PowerShell, Git and, for the
+  npm half, Node.js. Nothing has to be built on it.
 - `gh` signed in with push access to `jwh3times/causet`.
 - An npm session for an owner of the `holland-vip` organization, with two-factor authentication.
   Node.js 22.14 or later and npm 11.5.1 or later. Check with `npm whoami`.
@@ -56,43 +54,19 @@ Both were dispatched against `8cd4ae1` on 2026-10-08. Their results are recorded
 The earlier runs against `2510b81` (37855733995 and 37855736559) were green, and no longer
 count: they qualified a commit that is not the candidate.
 
-## Step 2: release gate 10 on `lab-windows-a`
+## Step 2: nothing to run on your own machine
 
-On the Windows host, in the checkout:
+**Superseded 2026-10-09.** This step used to be release gate 10: the benchmark on `lab-windows-a`.
+The owner decided that no release gate may depend on a maintainer's own machine, and gate 10 is
+now the deterministic benchmark check on GitHub-hosted runners
+([PR #222](https://github.com/jwh3times/causet/pull/222), `release-gates.yml`).
 
-```powershell
-git fetch origin
-git switch --detach 8cd4ae1fcc1facfc30908c1f1b27f23e2936aca2
-git status --porcelain            # expected: no output
-node bin/vlab.js --version        # expected: causet 0.21.0
-npm run build:native              # builds native\target\release\cst.exe
-native\target\release\cst.exe --version   # expected: causet 0.21.0
-npm run test:benchmark -- --host lab-windows-a
-```
-
-**Expected:** `0 regressions`, the reference named as `hosts.lab-windows-a`, and no line saying
-the latency comparison was skipped. A latency skip, a deterministic-only pass, or a historical OS
-entry does **not** satisfy this gate.
-
-Then run it once more against the executable being released, for the record:
-
-```powershell
-$env:CAUSET_CLI = (Resolve-Path native\target\release\cst.exe).Path
-npm run test:benchmark -- --host lab-windows-a
-Remove-Item Env:CAUSET_CLI
-```
-
-**Expected:** the same deterministic counts as the first run. Latencies should be lower; a higher
-one is worth a line on #217 but does not gate (ADR-0037, decision 7).
-
-**If it reports regressions:**
-
-- `scale:metadataStatus medianProcesses 12 -> 14` and `publication processes 57 -> 183` were
-  seen on the Fedora host with **both** CLIs
-  ([#212](https://github.com/jwh3times/causet/issues/212)). If these are the ones, they predate
-  this release. Find what changed the counts before deciding whether to re-record; do not relax
-  a tolerance to pass.
-- Anything else: stop, keep the full output, and record it on #217.
+- It passed on `ubuntu-latest` and `windows-latest` for the code v0.21.0 shipped: PR #222 changed
+  only the workflow, the baseline and documentation.
+- The hosted Windows runner's counts equal `lab-windows-a`'s exactly. The two "regressions" a
+  Fedora host reported were a missing Linux baseline, not regressions.
+- A latency run on `lab-windows-a` is still useful evidence for performance work
+  (`npm run test:benchmark -- --host lab-windows-a`). It gates nothing.
 
 ## Step 3: tag the release
 
@@ -124,9 +98,10 @@ is **skipped**, because the repository variable `NPM_PUBLISH` is not set. A draf
 - `install.sh` and `install.ps1`
 - `SHA256SUMS`
 
-**If the tag is on the wrong commit:** delete it locally and on origin
-(`git tag -d v0.21.0`, `git push origin :refs/tags/v0.21.0`), delete the draft release, say so on
-#217, and tag again.
+**If the tag is on the wrong commit:** release tags are immutable under the repository's rulesets
+since 2026-10-09. Before anything is published, disable the ruleset "release tags are immutable"
+in the repository settings, delete and re-create the tag, delete the draft release, enable the
+ruleset again, and say so on #217.
 
 ## Step 4: publish the three packages
 
@@ -262,7 +237,6 @@ next release the tag publishes with provenance, and step 4 here is not needed.
 Attach to [#217](https://github.com/jwh3times/causet/issues/217):
 
 - the two run links from step 1 and the tag's run from step 3, with their conclusions;
-- the output of both benchmark runs from step 2;
 - the three package URLs and their `dist.shasum` values, beside the matching `SHA256SUMS` lines;
 - from step 6: the four `doctor` reports (script and npm, on each platform) with the npm version
   used, the `gh attestation verify` output, and anything SmartScreen, Defender or the execution
