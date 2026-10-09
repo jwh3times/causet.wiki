@@ -26,20 +26,23 @@ that does not exist.
 - A Linux machine or container with Node.js and Git, for the last verification step. The Fedora
   checkout serves.
 
-## Step 0: two decisions, before anything is tagged
+## Step 0: nothing left to decide
 
-1. **The install command.** npm 12 runs no install script unless told to
-   ([#150](https://github.com/jwh3times/causet/issues/150)). The README's command is
-   `npm install -g --allow-scripts=@holland-vip/causet @holland-vip/causet`.
-   - **Ship it as written:** continue with step 1.
-   - **Change ADR-0038 instead:** stop here and say so on #217. The release notes and README
-     then change first, and the candidate commit with them.
-2. **Nothing else is open.** `causet.repository-scale-benchmark/v1` was loosened in place and the
-   two parity exceptions are recorded in ADR-0037 §5; both were decided on 2026-10-08.
+**Decided 2026-10-08.** The install command ships as the README has it:
+`npm install -g --allow-scripts=@holland-vip/causet @holland-vip/causet`. npm 12 runs no install
+script unless told to ([#150](https://github.com/jwh3times/causet/issues/150)), and the owner
+accepted ADR-0038's third amendment rather than hold this release: install scripts over the GitHub
+release assets become the primary channel in a later release
+([#218](https://github.com/jwh3times/causet/issues/218)), and npm stays as the second.
+
+The release candidate is still `2510b81`. `main` has moved past it with that amendment, which is
+documentation only; tag the candidate, not the tip.
 
 ## Step 1: confirm the two dispatched runs
 
-Both were dispatched against `2510b81` on 2026-10-08.
+Both were dispatched against `2510b81` on 2026-10-08, and **both are green**
+([recorded on #217](https://github.com/jwh3times/causet/issues/217#issuecomment-6071063227)).
+Confirm before tagging:
 
 1. Open [run 37855733995](https://github.com/jwh3times/causet/actions/runs/37855733995)
    (`ci`, manual dispatch). **Expected:** every job green, 15 of 15: six modes on Ubuntu and on
