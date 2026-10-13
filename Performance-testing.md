@@ -235,7 +235,7 @@ A checkpoint is recorded only if all of these hold:
 - Part A's `noisy` is `false`, or the section says why a noisy run was accepted.
 - Part C reports identical results across engines.
 - `git status --porcelain` in the checkout is still empty.
-- No `vlab-perf-*`, `vcs-lab-scale-benchmark-*` or `vlab-real` directory is left in `%TEMP%`,
+- No `vlab-perf-*`, `causet-scale-benchmark-*` or `vlab-real` directory is left in `%TEMP%`,
   unless `--keep` was used deliberately.
 
 ### 7. Record the checkpoint
