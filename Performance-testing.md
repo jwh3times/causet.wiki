@@ -85,7 +85,7 @@ with `--keep`):
 
 | Fixture | Contents | Pinning |
 | --- | --- | --- |
-| `real` | A `--no-local` clone of this repository with `refs/notes/vcs-lab` and `refs/vcs-lab/*`, detached | `--real-rev` (default `v0.18.0`) and `--real-notes` (default `4089785`, the notes at the v0.18.0 release). The retention ref comes from the local source and its SHA is recorded |
+| `real` | A `--no-local` clone of this repository, detached, holding `refs/notes/vcs-lab` and `refs/vcs-lab/retention` as a repository from before the rename did, then moved to the causet names with `cst migrate`. Both refs are fetched from the source's `refs/notes/causet` and `refs/causet/retention`, whose history contains the pinned commits | `--real-rev` (default `v0.18.0`), `--real-notes` (default `4089785`, the notes at the v0.18.0 release) and `--real-retention` (default `0435137`, the last tip of the former retention ref) |
 | `scale` | The synthetic fixture from `src/scale-benchmark.js` with the committed profile in `benchmarks/baseline.json` (`reduced-local-v3`: 100 commits, 4 linked workspaces, 60 causal notes, 12 resolutions, 600 files) | The profile is versioned in the repository. This is the only fixture with a **populated resolution catalog** |
 | `template` | A deterministic repository: 35 commits over five areas, one compact landing (receipts and carried provenance), a `feature` branch of 4 `cst commit`s diverged from `main` by 3 commits, and a 12-section Markdown spec | Built by the script with fixed dates. Commit IDs differ run to run only through Change-Ids |
 
@@ -95,9 +95,9 @@ with `--keep`):
 | --- | --- | --- | --- |
 | startup | — | `--version` | `git --version`; bare `node -e 0` |
 | startup | — | `--help` | — |
-| reads | real, scale | `receipts --json` | `git notes --ref=vcs-lab list` |
-| reads | real, scale | `provenance --all --json` | `git notes --ref=vcs-lab list` |
-| reads | real, scale | `resolve list --json` | `git for-each-ref refs/vcs-lab/resolutions/` |
+| reads | real, scale | `receipts --json` | `git notes --ref=causet list` |
+| reads | real, scale | `provenance --all --json` | `git notes --ref=causet list` |
+| reads | real, scale | `resolve list --json` | `git for-each-ref refs/causet/resolutions/` |
 | reads | real, scale | `metadata status --json` | — |
 | reads | real, scale | `metadata validate --json` | — |
 | reads | real, scale | `audit identity --json` | — |
@@ -205,17 +205,24 @@ VLAB_BENCHMARK_HOST=lab-windows-a npm run test:benchmark > <outside>/benchmark-<
 
 ```bash
 git clone --no-local <this checkout> <short-temp-path>/vlab-real
-git -C <short-temp-path>/vlab-real fetch origin refs/notes/vcs-lab:refs/notes/vcs-lab '+refs/vcs-lab/*:refs/vcs-lab/*'
+git -C <short-temp-path>/vlab-real fetch origin '+refs/notes/causet:refs/notes/vcs-lab' '+refs/causet/retention:refs/vcs-lab/retention'
 git -C <short-temp-path>/vlab-real switch --detach <same --real-rev as Part A>
 git -C <short-temp-path>/vlab-real update-ref refs/notes/vcs-lab <same --real-notes as Part A>
+git -C <short-temp-path>/vlab-real update-ref refs/vcs-lab/retention <same --real-retention as Part A>
+git -C <short-temp-path>/vlab-real remote remove origin
+(cd <short-temp-path>/vlab-real && <cst under test> migrate)
 env -u GIT_CONFIG_COUNT -u GIT_CONFIG_KEY_0 -u GIT_CONFIG_KEY_1 -u GIT_CONFIG_VALUE_0 -u GIT_CONFIG_VALUE_1 \
   node scripts/measure-real-repository.mjs --repo <short-temp-path>/vlab-real --host lab-windows-a \
   --output <outside>/real-<n>.json
 ```
 
 - Use a short path such as `%TEMP%\vlab-real`, because resolution refs need Windows path headroom.
-- Fetch only `refs/notes/vcs-lab`, as Part A's `real` fixture does. A migrated source checkout also holds
-  `refs/notes/causet`, and the current build would read it in place of the pinned notes (checkpoint 2).
+- Fetch the source's current refs into the former names, as Part A's `real` fixture does, and pin both
+  before migrating. Fetching `refs/notes/causet` under its own name would leave the clone reading the
+  source's latest notes in place of the pinned ones (checkpoint 2). Origin's frozen `refs/notes/vcs-lab`
+  and `refs/vcs-lab/retention` are no longer needed (#232).
+- `cst migrate` is required since the migration window ended (#170): the build under test refuses the
+  clone until it has run.
 - Omit the `env -u …` prefix when no launcher injects those variables.
 - Delete the clone afterwards.
 - **Expected:** "identical domain and CLI results across engines" for every phase, and exit 0.
