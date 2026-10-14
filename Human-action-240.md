@@ -23,8 +23,8 @@ README describe a release that does not exist.
 - `gh` signed in with push access to `jwh3times/causet`, in any clean checkout.
 - For the last step, a machine with Git, and Node.js for the npm half. Linux or Windows; nothing
   is built on it.
-- No npm login is needed if the publish succeeds. The tag publishes through trusted publishing
-  ([#139](https://github.com/jwh3times/causet/issues/139) step 5, configured 2026-10-13).
+- An npm session for an owner of the `holland-vip` organization, with two-factor
+  authentication, for step 3 (see there for why). Node.js 22.14 or later and npm 11.5.1 or later.
 
 ## Step 1: confirm the three gate runs
 
@@ -82,36 +82,63 @@ cancel the run, disable the ruleset "release tags are immutable", delete and re-
 delete the draft release, enable the ruleset again, and say so on #240. If a package was already
 published, stop and record it: that version exists for good, and the fix is a new patch release.
 
-## Step 3: confirm the npm publish
+## Step 3: publish the three packages by hand
 
-The registry can take several minutes to show a new version.
+**Status 2026-10-14:** the tag run ([38513269265](https://github.com/jwh3times/causet/actions/runs/38513269265))
+drafted the release with every asset, but npm refused the workflow's publish with `E403 OIDC
+permission denied for this action`. This repository's OIDC tokens use GitHub's immutable subject
+claims since its rename, and npm's trusted publishing does not match them yet
+([npm/cli#9969](https://github.com/npm/cli/issues/9969)). Nothing was published. The settings
+configured for #139 are not at fault; leave them as they are.
 
-```bash
-npm view @holland-vip/causet-win32-x64@0.22.1 dist.shasum
-npm view @holland-vip/causet-linux-x64-gnu@0.22.1 dist.shasum
-npm view @holland-vip/causet@0.22.1 dist.shasum optionalDependencies bin
-```
+So this release is published by hand, as v0.21.0 was. Publishing access disallows tokens, which
+still permits an interactive publish with two-factor authentication.
 
-**Expected:** each prints a shasum; the main package lists both platform packages at exactly
-`0.22.1`, and `bin` names `cst` and `vlab`.
+1. Download the assets into an empty directory and check them:
 
-**If the publish step failed in the run:** this is the first run to use trusted publishing.
+   ```bash
+   mkdir release-0.22.1 && cd release-0.22.1
+   gh release download v0.22.1 --repo jwh3times/causet
+   sha256sum --check --ignore-missing SHA256SUMS
+   ```
 
-- An authentication or OIDC error means a package's trusted publisher does not match. On
-  `https://www.npmjs.com/package/<name>` → **Settings** → **Trusted Publisher**, check user
-  `jwh3times`, repository `causet`, workflow `release.yml`, and no environment, for each of the
-  three packages.
-- **If no package was published,** retry the job. It creates the draft release before it
-  publishes and would stop on the one that exists, so delete the draft first (the tag stays):
-  `gh release delete v0.22.1 --repo jwh3times/causet --yes`, then re-run the failed job from
-  the run's page.
-- **If some packages were published and others were not,** do not re-run: npm refuses a
-  version that exists. Publish the missing tarballs by hand from the draft release, platform
-  packages before the main one, as [the v0.21.0 procedure](Human-action-217) step 4 describes.
-  Publishing access disallows tokens, so this needs an interactive `npm login` with two-factor
-  authentication.
-- Never add an npm token to the repository to get past a failure. Record the exact error on
-  #240 and on #139.
+   **Expected:** `OK` for all seven files. On Windows without `sha256sum`, compare
+   `Get-FileHash -Algorithm SHA256 <file>` with the line in `SHA256SUMS`.
+
+2. Sign in, then publish the platform packages **first**, so the main package never names one
+   that is absent. npm prompts for a one-time password on each:
+
+   ```bash
+   npm login
+   npm whoami
+   npm publish ./holland-vip-causet-win32-x64-0.22.1.tgz --access public
+   npm publish ./holland-vip-causet-linux-x64-gnu-0.22.1.tgz --access public
+   npm publish ./holland-vip-causet-0.22.1.tgz --access public
+   ```
+
+   Keep the `./`: npm 12 reads a bare `holland-vip-….tgz` path with a slash in it as a GitHub
+   repository.
+
+3. Check all three. The registry can take several minutes to show a new version:
+
+   ```bash
+   npm view @holland-vip/causet-win32-x64@0.22.1 dist.shasum
+   npm view @holland-vip/causet-linux-x64-gnu@0.22.1 dist.shasum
+   npm view @holland-vip/causet@0.22.1 dist.shasum optionalDependencies bin
+   ```
+
+   **Expected:** the shasums `80b739952d92cbc23c12c7d5aede5c6a7397df42`,
+   `c0ccbc957c6aa896becfe97a67eea39e4afc1bb7` and `b2b8bc0a9b7e3f95715731f0367a0d11fa5bc63a`; the
+   main package lists both platform packages at exactly `0.22.1`, and `bin` names `cst` and
+   `vlab`.
+
+**If a publish fails:** stop and record the exact npm error on #240. A version, once published,
+cannot be published again; do not retry with a changed tarball. If only the main package failed,
+the platform packages are harmless by themselves. Never add an npm token to the repository to get
+past a failure.
+
+There is no need to re-run the tag's workflow afterwards: its other steps all passed, and a
+re-run would only fail again at the publish.
 
 ## Step 4: publish the GitHub release
 
