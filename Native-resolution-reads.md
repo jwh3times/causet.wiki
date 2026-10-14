@@ -19,8 +19,8 @@ With the reviewed Rust toolchain available, build and check the optional binding
 
 ```sh
 npm run build:native
-node bin/vlab.js doctor --engine native
-node bin/vlab.js resolve list --json --engine native
+node bin/cst.js doctor --engine native
+node bin/cst.js resolve list --json --engine native
 ```
 
 The doctor must report an available binding and the five supported operations

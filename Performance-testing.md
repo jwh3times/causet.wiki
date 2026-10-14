@@ -38,7 +38,7 @@ repository's existing harnesses, run unchanged so their history stays comparable
 
 | Part | Tool | Question it answers |
 | --- | --- | --- |
-| **A. Whole-command benchmark** | `scripts/perf-checkpoint.mjs` | How long does each `vlab` command take end to end, per implementation, against the plain-Git work it replaces? |
+| **A. Whole-command benchmark** | `scripts/perf-checkpoint.mjs` | How long does each `cst` command take end to end, per implementation, against the plain-Git work it replaces? |
 | **B. Phase benchmark** | `npm run test:benchmark` (`scripts/benchmark-regression.mjs`) | Did any in-process phase or Git process count regress against the committed `lab-windows-a` baseline? What is each phase's ratio to plain Git with startup excluded (the 110% criterion)? |
 | **C. Engine comparison on a real clone** | `scripts/measure-real-repository.mjs` | Do the Git and native read engines give identical results, and what do native reads save, per phase and per whole command? |
 
@@ -48,7 +48,7 @@ Part A times **complete processes**: wall time from spawn to exit, measured by t
 startup, module loading, the work, and output are all included. That is the number a user feels,
 and the number a native CLI changes most.
 
-- **Implementations.** `js` (`node bin/vlab.js` from the checkout under test) is always measured.
+- **Implementations.** `js` (`node bin/cst.js` from the checkout under test; `bin/vlab.js` before v0.23.0) is always measured.
   Each Rust build is added with `--impl rust=<path to cst executable>`, and any number can be
   compared in one run.
 - **Floors.** Where a plain-Git equivalent exists, the same work is timed as a raw `git`
