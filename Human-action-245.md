@@ -3,6 +3,9 @@
 Procedure for [issue #245](https://github.com/jwh3times/causet/issues/245). The issue is the
 record of ownership, status and completion evidence; this page is the execution instruction.
 
+**Done 2026-10-14.** v0.23.0 is released on GitHub and npm; the evidence is on the issue. The page stays as the
+reference for publishing by hand (step 3) while npm/cli#9969 refuses the tag run's trusted publish.
+
 **Owner role:** the repository owner (`jwh3times`), who can push a `v*` tag and publish a GitHub
 release, and who owns the npm `holland-vip` organization.
 
