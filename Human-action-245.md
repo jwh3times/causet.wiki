@@ -86,6 +86,10 @@ new patch release.
 
 ## Step 3: publish the three packages by hand
 
+**Status 2026-10-14:** the tag run ([38640094723](https://github.com/jwh3times/causet/actions/runs/38640094723))
+drafted the release with every asset and was refused at the npm publish (`E403`, npm/cli#9969), as
+expected. Nothing was published. Required now: this step.
+
 Publishing access disallows tokens, which still permits an interactive publish with two-factor
 authentication.
 
@@ -123,7 +127,9 @@ authentication.
    npm view @holland-vip/causet@0.23.0 dist.shasum optionalDependencies bin --prefer-online
    ```
 
-   **Expected:** the shasums the agent records on #245 from the drafted tarballs; the main
+   **Expected:** the shasums `06aef83323f50926a00f6ab96ff75b070328363b` (win32-x64),
+   `c434908ad637a46b072226b53d8e8c1b848efcd7` (linux-x64-gnu) and
+   `7276c9b725db608903ef522d725b0e90f29d9ead` (main), as recorded on #245; the main
    package lists both platform packages at exactly `0.23.0`, and `bin` names `cst` only.
 
 **If a publish fails:** stop and record the exact npm error on #245. A version, once published,
