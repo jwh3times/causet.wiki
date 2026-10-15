@@ -10,6 +10,12 @@ The owner set this on 2026-09-27: Rust is the right implementation, and interim 
 information, not a verdict. A result that is slower than the JavaScript CLI becomes an
 **optimization issue**, linked from the checkpoint that found it.
 
+**Since v0.24.0 ([#243](https://github.com/jwh3times/causet/issues/243)) there is no JavaScript
+CLI.** The harness (format `perf-checkpoint-v2`) measures the Rust CLI alone, against its Git
+floors and under both read engines; checkpoints recorded before then also compare it with the
+JavaScript CLI, and their figures stay as recorded. A later checkpoint is compared with the
+previous one on the same host, and a regression against it becomes the optimization issue.
+
 ## Checkpoints
 
 | # | When | What it shows | Status |
@@ -48,9 +54,10 @@ Part A times **complete processes**: wall time from spawn to exit, measured by t
 startup, module loading, the work, and output are all included. That is the number a user feels,
 and the number a native CLI changes most.
 
-- **Implementations.** `js` (`node bin/cst.js` from the checkout under test; `bin/vlab.js` before v0.23.0) is always measured.
-  Each Rust build is added with `--impl rust=<path to cst executable>`, and any number can be
-  compared in one run.
+- **Implementations.** Each build is named with `--impl <name>=<path to cst executable>`, and
+  any number can be compared in one run; the first is the reference. Without `--impl` the run
+  measures the checkout's own build as `rust`. Until v0.24.0, `js` (`node bin/cst.js`) was
+  always measured too.
 - **Floors.** Where a plain-Git equivalent exists, the same work is timed as a raw `git`
   invocation (the "Git floor"). `--version` is also compared with a bare runtime launch
   (`node -e 0`). Floors approximate "the Git work this command does" and are labeled with their
@@ -67,16 +74,16 @@ and the number a native CLI changes most.
 - **Exit status.** A read may legitimately exit non-zero to report findings (`audit identity` does
   on the scale fixture), and the status is recorded. It must be the same on every sample. A
   changing status, such as a crash, stops the run. Every write and every floor must exit 0.
-- **Engines.** Reads run twice: `VLAB_ENGINE=git` and `VLAB_ENGINE=native`. Native is skipped, and
-  the skip recorded, when no binding is built. Writes run under default settings, and the two
-  forecast engines are measured as separate commands.
+- **Engines.** Reads run twice: `CAUSET_ENGINE=git` and `CAUSET_ENGINE=native`. Native is skipped,
+  and the skip recorded, when `cst doctor` reports the native engine unavailable. Writes run under
+  default settings, and the two forecast engines are measured as separate commands.
 - **Environment.** Every child gets the same controlled environment:
   - `GIT_CONFIG_NOSYSTEM=1`;
   - a generated global Git configuration (fixed identity, `core.autocrlf=false`);
   - `GIT_TERMINAL_PROMPT=0`;
   - fixed author and committer dates;
   - no `VLAB_*` variables and no launcher-injected `GIT_CONFIG_COUNT` / `GIT_CONFIG_KEY_*` /
-    `GIT_CONFIG_VALUE_*`, which the native binding refuses.
+    `GIT_CONFIG_VALUE_*`, which the native engine refuses.
 
   The user's own Git configuration never reaches a measured command.
 
@@ -86,7 +93,7 @@ with `--keep`):
 | Fixture | Contents | Pinning |
 | --- | --- | --- |
 | `real` | A `--no-local` clone of this repository, detached, holding `refs/notes/vcs-lab` and `refs/vcs-lab/retention` as a repository from before the rename did, then moved to the causet names with `cst migrate`. Both refs are fetched from the source's `refs/notes/causet` and `refs/causet/retention`, whose history contains the pinned commits | `--real-rev` (default `v0.18.0`), `--real-notes` (default `4089785`, the notes at the v0.18.0 release) and `--real-retention` (default `0435137`, the last tip of the former retention ref) |
-| `scale` | The synthetic fixture from `src/scale-benchmark.js` with the committed profile in `benchmarks/baseline.json` (`reduced-local-v3`: 100 commits, 4 linked workspaces, 60 causal notes, 12 resolutions, 600 files) | The profile is versioned in the repository. This is the only fixture with a **populated resolution catalog** |
+| `scale` | The synthetic fixture of `cst metadata benchmark` (kept with the `CAUSET_TEST_SCALE_FIXTURE` test hook; `src/scale-benchmark.js` built it until v0.24.0) with the committed profile in `benchmarks/baseline.json` (`reduced-local-v3`: 100 commits, 4 linked workspaces, 60 causal notes, 12 resolutions, 600 files) | The profile is versioned in the repository. This is the only fixture with a **populated resolution catalog** |
 | `template` | A deterministic repository: 35 commits over five areas, one compact landing (receipts and carried provenance), a `feature` branch of 4 `cst commit`s diverged from `main` by 3 commits, and a 12-section Markdown spec | Built by the script with fixed dates. Commit IDs differ run to run only through Change-Ids |
 
 **Commands measured:**
@@ -157,14 +164,14 @@ with `lab-windows-a` figures.
 2. Check the toolchain and record the versions: `node --version` (Node 20 or later), `git --version`
    (2.49 or later, so the merge-tree forecast engine is measured), and `rustc --version` (the
    pinned toolchain).
-3. Build the native binding so reads are measured on both engines:
+3. Build the CLI, which carries both read engines:
 
    ```bash
    npm run build:native
    ```
 
-4. From checkpoint 1 on, the Rust CLI is built by the same `npm run build:native`, in release mode
-   at the same commit (#141). Its path is `native/target/release/cst.exe` (`cst` off Windows).
+   It is built in release mode at the same commit, at `native/target/release/cst.exe` (`cst` off
+   Windows). Before v0.24.0 the same command also built the optional native binding.
 
 ### 3. Run Part A
 
@@ -259,17 +266,18 @@ A checkpoint is recorded only if all of these hold:
 
 ### 8. Act on the results, without gating
 
-- **Slower than the JavaScript CLI.** For any command where a Rust implementation's median is
-  higher than `js`'s (Part A lists these under "Slower than the JavaScript CLI"), and the gap is
-  larger than both sides' IQRs, file an optimization issue:
-  - title: `perf: <command> is slower in the Rust CLI than the JavaScript CLI (checkpoint <n>)`;
+- **Slower than the reference.** For any command where an implementation's median is higher than
+  the reference's (Part A lists these under "Slower than `<reference>`"), or, with one
+  implementation, higher than at the previous checkpoint on this host, and the gap is larger than
+  both sides' IQRs, file an optimization issue:
+  - title: `perf: <command> is slower than <reference or checkpoint> (checkpoint <n>)`;
   - body: the two medians and p90s, the Git process counts on both sides, the fixture, the
     suspected cause, and a link to this checkpoint;
   - labels: `enhancement`; board: Area *Native core and performance*, Gate *Nothing — ready to
     work*.
 
   Link the issue from the checkpoint's Findings.
-- **More Git processes than `js`.** Same treatment. Process counts are reported, not part of
+- **More Git processes than the reference or the previous checkpoint.** Same treatment. Process counts are reported, not part of
   parity (ADR-0037).
 - **Faster.** Record it. No action.
 
@@ -279,7 +287,8 @@ A checkpoint is recorded only if all of these hold:
 
 - **Only compare like with like:** the same host, the same power plan, the same harness
   (`scriptSha256` in the evidence), and the same fixture pins. If the harness changes, re-run the
-  JavaScript baseline with the new harness first, and mark the old figures as not comparable.
+  previous checkpoint's build with the new harness first, and mark the old figures as not
+  comparable.
 - **Read medians first**, then p90 for tail behavior. A difference smaller than the larger of the
   two IQRs is within noise on this host.
 - **Report ratios against the Git floor** alongside milliseconds. Ratios survive changes in host
@@ -303,7 +312,7 @@ hardware can differ from run to run. So:
 
 | Trust across runs | Trust within one run only | Do not use |
 | --- | --- | --- |
-| Byte equality, exit status, Git process counts (per platform; see below) | Rust against JavaScript, native against Git engine, each command against its Git floor (as ratios) | Absolute milliseconds, or comparisons between two hosted runs |
+| Byte equality, exit status, Git process counts (per platform; see below) | Native against Git engine, each command against its Git floor (as ratios); until v0.24.0, Rust against JavaScript | Absolute milliseconds, or comparisons between two hosted runs |
 
 **Process counts are exact per platform.** This was verified on the first hosted run
 ([36327659099](https://github.com/jwh3times/causet/actions/runs/36327659099)).
@@ -334,7 +343,8 @@ The harness is versioned with the repository. A change to its commands, fixtures
 environment is a pull request that:
 - updates this page's command and fixture tables;
 - states whether earlier checkpoints stay comparable;
-- if they do not, records a fresh JavaScript baseline under the new harness, as checkpoint 0 was.
+- if they do not, records a fresh baseline of the previous checkpoint's build under the new
+  harness.
 
 ---
 

@@ -1,38 +1,37 @@
-# Optional native resolution reads
+# Native resolution reads
 
 The bounded increment in [#83](https://github.com/jwh3times/causet/issues/83)
-adds five in-process reads through an optional Rust/gitoxide binding. Git stays
-the default engine; JavaScript validates resolution records and Git performs
-mutations. Missing or incompatible bindings, unsupported profiles, and native
-errors use complete-operation Git fallback.
+added five in-process reads through Rust and gitoxide. Git stays the default
+engine and performs every mutation. Unsupported profiles, inputs the backend
+refuses, and native errors use complete-operation Git fallback.
 
-The implementation landed in [PR #85](https://github.com/jwh3times/causet/pull/85).
-The issue retains the three Windows latency checks and full platform qualification.
+The implementation landed in [PR #85](https://github.com/jwh3times/causet/pull/85)
+as an optional N-API binding beside the JavaScript CLI. Since v0.24.0
+([#243](https://github.com/jwh3times/causet/issues/243)) it is part of the Rust
+`cst` itself: there is no binding, prebuild, or separate build step, and
+`--engine native` selects it for one invocation. The issue retains the three
+Windows latency checks and full platform qualification.
 
-For build prerequisites, supported layouts, packaging, license notices, and the
-qualification procedure, use the maintained
+For the supported profile, the operations, refusals, and how equality is
+checked, use the maintained
 [native-engine guide](https://github.com/jwh3times/causet/blob/main/docs/native-engine.md).
-Windows x64 MSVC and Ubuntu x64 GNU are the prebuild targets. Installations never
-download a binding or compile automatically.
 
-With the reviewed Rust toolchain available, build and check the optional binding:
+From a checkout, build `cst` and check the native backend:
 
 ```sh
 npm run build:native
-node bin/cst.js doctor --engine native
-node bin/cst.js resolve list --json --engine native
+native/target/release/cst doctor --engine native
+native/target/release/cst resolve list --json --engine native
 ```
 
-The doctor must report an available binding and the five supported operations
-for native execution. `nativeReads` metrics count executed operations; a selected
-`native` engine alone does not prove native execution. Removing the prebuild
-leaves commands functional through Git.
+The doctor must report the native engine available with the five supported
+operations. `nativeReads` metrics count executed operations; a selected
+`native` engine alone does not prove native execution.
 
-Latency qualification remains Windows-only on `lab-windows-a`, with the
-unchanged Git acquisition floor and three independent nine-sample comparisons.
-Functional Windows/Ubuntu and Node 20 qualification remains mandatory. Evidence
-belongs on #83 or CI artifacts, not in a second benchmark baseline.
+Latency qualification remains Windows-only on `lab-windows-a`; the
+[performance checkpoint](Performance-testing) measures each read under both
+engines. Functional Windows/Ubuntu and Node 20 qualification remains mandatory.
+Evidence belongs on #83 or CI artifacts, not in a second benchmark baseline.
 
-This increment does not open the wider native program, native mutations, a
-canonical store, or Gate B. The resolved owner decision remains recorded in
-[Human action 18](Human-action-18).
+This increment does not open native mutations, a canonical store, or Gate B.
+The resolved owner decision remains recorded in [Human action 18](Human-action-18).

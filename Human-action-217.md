@@ -218,8 +218,9 @@ Then run `./npm-prefix/bin/cst` on Linux or `.\npm-prefix\cst.cmd` on Windows wi
 
 - `"launcher": "node"` means the install script did not run. On npm 11 and earlier the flag is
   unknown and harmless; on npm 12 it is required. Reinstall with it.
-- A line on stderr saying the JavaScript CLI is running means the platform package was not
-  installed. Check `npm view` from step 4 and the host's platform.
+- A line on stderr naming a missing platform package means it was not installed. Check
+  `npm view` from step 4 and the host's platform. Until v0.24.0 the launcher then ran the
+  JavaScript CLI; from v0.24.0 it exits 1 (#243).
 
 Remove the scratch directories afterwards.
 
