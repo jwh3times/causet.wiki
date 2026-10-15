@@ -10,11 +10,9 @@ steps 2 and 3 once step 1 is recorded.
 executable alone. The release commit is **`19626b0b32340c6a5fade96edfe283657beef890`** on `main`,
 tagged `v0.24.0`.
 
-**Status 2026-10-15:** the gates are green and the tag is pushed. The tag run
-([38755003835](https://github.com/jwh3times/causet/actions/runs/38755003835)) drafted the release
-with all 8 assets and was refused at the npm publish (`E403 OIDC permission denied for this
-action`, [npm/cli#9969](https://github.com/npm/cli/issues/9969)), as v0.22.1's and v0.23.0's
-were. Nothing was published. **Required now: step 1.**
+**Done 2026-10-15.** v0.24.0 is released on GitHub and npm; the evidence is on the issue. The page
+stays as the reference for publishing by hand (step 1) while
+[npm/cli#9969](https://github.com/npm/cli/issues/9969) refuses the tag run's trusted publish.
 
 ## Prerequisites
 
