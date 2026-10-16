@@ -13,8 +13,9 @@ increments and subsequent evidence. Continue with actual reviewed work using
 the procedure below. This adoption does not establish the outstanding POSIX or
 sustained-workload evidence by itself.
 
-1. Fetch `origin` and start from the delivered base. In a clean working checkout,
-   use `cst branch <work-branch> origin/main`. For stacked increments, explicitly
+1. Run `cst fetch origin` and start from the delivered base. It fetches the
+   branches and brings origin's records in through a validated import. In a
+   clean working checkout, use `cst branch <work-branch> origin/main`. For stacked increments, explicitly
    name the preceding source branch and record the PR dependency. Never assume
    a previously landed source branch has advanced to the new `main`.
 2. Implement and review one coherent increment. Stage the intended files with
@@ -23,19 +24,27 @@ sustained-workload evidence by itself.
    Use the agent actually producing the work. Do not declare `--reviewed-by`
    before that review has happened. Save the Change-Id, commit, and declared
    provenance. Measure whole-process elapsed time separately from receipt fields.
-3. Push the work branch, notes, and retention root together:
-   `git push --atomic origin <work-branch> refs/notes/causet refs/causet/retention`.
-   Since 2026-09-29 this repository uses the causet names (#159, ADR-0039 §6): its
-   `refs/notes/vcs-lab` and `refs/vcs-lab/retention` on origin are frozen and must
-   never be pushed again. Push `refs/causet/retention` only from a checkout whose
-   retention ref is known to match origin's; the Windows checkout's diverged one is
-   never pushed, so from there push the branch or `main` and `refs/notes/causet` only.
+3. Push the work branch with `cst push -u origin <work-branch>` (#269). It
+   pushes `refs/notes/causet` and `refs/causet/retention` first, in one atomic
+   push, fast-forward and never forced (fetching and merging origin's first if
+   they moved), and then the branch. It refuses while a parked record conflict
+   has no disposition. Name no causal ref by hand; `refs/notes/vcs-lab` and
+   `refs/vcs-lab/retention` are gone from origin (ADR-0039 §6) and are never
+   pushed again.
+
+   **The Windows checkout is the exception.** Its `refs/causet/retention`
+   diverged from origin's before the rename (#159), and `cst push` would merge
+   origin's into it and publish the diverged history. From there, push with
+   `cst push --no-records -u origin <work-branch>` and then
+   `git push origin refs/notes/causet`, until the owner has looked at
+   `git log --oneline refs/causet-remote/origin/retention..refs/causet/retention`
+   (after a `cst fetch`) and decided whether that history may go to origin.
    Open a PR with its issue, compatibility impact, and validation. Follow the
    ordinary review and CI policy; high-risk changes need full platform
    qualification on the source candidate. Use `Serves #N` for partial work so
    a merge does not close a larger evidence item prematurely.
-4. After review and checks pass, fetch again in the clean checkout holding
-   `main`. Confirm it matches `origin/main`, the source SHA still matches the
+4. After review and checks pass, run `cst fetch origin` again in the clean
+   checkout holding `main` (`cst pull --ff-only` if it is behind). Confirm it matches `origin/main`, the source SHA still matches the
    reviewed PR, and the expected merge tree matches the reviewed result. For a
    stack, land in dependency order and retarget the next PR to `main` before its
    landing. Stop on an unexpected source or target movement.
@@ -46,8 +55,8 @@ sustained-workload evidence by itself.
 6. Run `cst provenance <landing-commit> --json` and `cst metadata validate --json`.
    Confirm carried provenance names the absorbed source commit, expected actor
    declarations are retained, and validation reports no errors or warnings.
-   Publish `main`, notes, and retention atomically:
-   `git push --atomic origin main refs/notes/causet refs/causet/retention`.
+   Publish the records and then `main` with `cst push origin main` (the
+   Windows checkout uses the step 3 exception).
 7. Verify remote refs and the PR's merged state. Retain public-safe source/landing
    IDs, Change-Ids, receipt IDs, carried-provenance evidence, tree equality,
    metadata validation counts, CI links, and whole-invocation measurements on
@@ -55,11 +64,13 @@ sustained-workload evidence by itself.
    resolution-reuse, workspace, or recovery behavior from observed outcomes.
 8. Before the next independent increment, start a fresh branch from updated
    `origin/main`, or fast-forward a clean retained working branch with
-   `git merge --ff-only origin/main`. Compact landing does not advance the old
+   `cst git merge --ff-only origin/main` (`cst merge` is the causal merge and
+   takes no `--ff-only`). Compact landing does not advance the old
    source branch. Never reset or discard dirty work to catch up.
 
-Ordinary branch fetches do not transfer complete causal metadata between clones.
-Use the [retention and transfer procedure](Causal-object-retention) when bringing
+A plain `git fetch` does not transfer the causal metadata between clones;
+`cst fetch`, `cst pull` and `cst clone` do. The
+[retention and transfer procedure](Causal-object-retention) covers bringing
 another participating clone or host into the pilot.
 
 ## Workspace and forecast participation
@@ -87,9 +98,11 @@ recovery. If Git reports a merge conflict, no landing receipt has been recorded;
 inspect `git status` and preserve evidence before using ordinary `git merge
 --abort` to return to the clean pre-merge state. If a commit exists but metadata
 publication fails, retain that commit and use the documented provenance/retention
-repair procedure instead of rerunning the commit as if it never happened. If an
-atomic push is rejected, fetch and inspect the conflicting refs; do not force
-push. Preserve diagnostic evidence and do not rewrite shared history to
+repair procedure instead of rerunning the commit as if it never happened. `cst push`
+retries a moved remote three times; if it still reports `stale-input`, or
+refuses with `conflict-blocked`, run `cst fetch origin` and
+`cst metadata status`, inspect the conflicting refs, and dispose of each
+parked conflict deliberately; do not force push. Preserve diagnostic evidence and do not rewrite shared history to
 manufacture evidence.
 
 Completion: attach the evidence/decision to [issue #19](https://github.com/jwh3times/causet/issues/19), resolve its human-action label when satisfied, update the private board, and point the Human TODO entry to the completed outcome.

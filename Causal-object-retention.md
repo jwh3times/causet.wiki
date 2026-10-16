@@ -43,23 +43,33 @@ their required commits, trees, and independent blobs. It constructs its own
 carrier instead of exporting the local retention chain. Import publishes local
 retention with notes and resolution refs; repeated imports are no-ops.
 
-Ordinary branch fetches do not transfer causal metadata. A manual notes-only
-fetch can expose a valid record without the retention carrier that keeps its
-attachment readable. In that state, `cst metadata validate` reports
+Since causet 0.25 (ADR-0040), `cst fetch`, `cst pull` and `cst clone` bring a
+remote's records in, and `cst push` publishes them before the branch: the
+notes, the retention root and the resolution refs, each by name, through the
+same validated import as an envelope. That is the supported transfer between
+clones of one origin.
+
+A plain `git fetch` of branches transfers no causal metadata. A manual
+notes-only fetch can expose a valid record without the retention carrier that
+keeps its attachment readable. In that state, `cst metadata validate` reports
 `missing-attachment` even when the origin has every required object. For a
-low-level read from the same origin, fetch the notes and shared cst refs
-together, then validate:
+low-level read from the same origin with Git alone, fetch the notes, the
+retention root and the resolution refs together, each by name, then validate:
 
 ```bash
-git fetch origin 'refs/notes/causet:refs/notes/causet' 'refs/causet/*:refs/causet/*'
-# from a publisher that has not migrated yet (ADR-0039):
-# git fetch origin 'refs/notes/vcs-lab:refs/notes/vcs-lab' 'refs/vcs-lab/*:refs/vcs-lab/*'
+git fetch origin 'refs/notes/causet:refs/notes/causet' \
+  'refs/causet/retention:refs/causet/retention' \
+  'refs/causet/resolutions/*:refs/causet/resolutions/*'
 cst metadata validate --json
 ```
+
+Name each one: a `refs/causet/*` glob would also copy the publisher's
+checkpoints and parked conflicts, which belong to that clone alone (#258).
 
 The notes supply the records; the retention ref keeps their attachments
 and other dependencies readable, and resolution refs retain reusable result
 objects. Direct ref fetching does not provide the envelope's validation,
-conflict preview, or quarantine, so use export/import for supported transfers.
+conflict preview, or quarantine, so use `cst fetch` or export/import for
+supported transfers.
 
 [Back to Home](Home)
