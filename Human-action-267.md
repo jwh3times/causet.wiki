@@ -10,9 +10,9 @@ steps 2 and 3 once step 1 is recorded.
 `pull`, `push` and `clone` carry the causal records, and every other command runs Git. The release
 commit is **`53b671b`** on `main` (the full hash is on #267), tagged `v0.25.0`.
 
-**Why by hand:** the tag run's trusted publish is refused while
-[npm/cli#9969](https://github.com/npm/cli/issues/9969) is open; everything before the publish is
-green and the release is drafted.
+**Done 2026-10-16.** v0.25.0 is released on GitHub and npm; the evidence is on the issue. The page
+stays as the reference for publishing by hand (step 1) while
+[npm/cli#9969](https://github.com/npm/cli/issues/9969) refuses the tag run's trusted publish.
 
 ## Prerequisites
 
