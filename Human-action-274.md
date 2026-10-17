@@ -11,6 +11,10 @@ steps 2 and 3 once step 1 is recorded.
 and `cst --help` describes `--engine native` as it behaves (#271). The release commit is
 **`658c200`** on `main` (the full hash is on #274), tagged `v0.25.1`.
 
+**Done 2026-10-17.** v0.25.1 is released on GitHub and npm; the evidence is on the issue. The page
+stays as the reference for publishing by hand (step 1) while
+[npm/cli#9969](https://github.com/npm/cli/issues/9969) refuses the tag run's trusted publish.
+
 ## Prerequisites
 
 - A machine with Git, Node.js 22.14 or later and npm 11.5.1 or later, and `gh` signed in. Linux
