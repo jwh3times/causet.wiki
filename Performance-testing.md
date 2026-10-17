@@ -24,12 +24,12 @@ previous one on the same host, and a regression against it becomes the optimizat
 | 1 | After [#141](https://github.com/jwh3times/causet/issues/141), with every command delegated | The cost of the delegating shell on top of the JavaScript CLI | **Recorded 2026-09-28** (harness `2131c6c1abbe`, source `1e61159`) |
 | 2 | After [#144](https://github.com/jwh3times/causet/issues/144), read-only commands native | The first native whole-command numbers | **Recorded 2026-10-01** (harness `a29f59a5f2ec`, source `386d17c`) |
 | 3 | After [#145](https://github.com/jwh3times/causet/issues/145), metadata writes | Note writes, envelopes, init and commit | **Recorded 2026-10-02** (harness `a29f59a5f2ec`, source `a98311d`) |
-| 4 | After [#146](https://github.com/jwh3times/causet/issues/146), landing | Compact landing and cherry-pick | Pending |
-| 5 | After [#147](https://github.com/jwh3times/causet/issues/147), forecast and reconcile | Forecasts on both engines, and reconciliation | Pending |
-| 6 | After [#148](https://github.com/jwh3times/causet/issues/148), causal rebase | Rebase planning, forecast and execution | Pending |
-| 7 | After [#149](https://github.com/jwh3times/causet/issues/149), workspaces and specs | Workspace lifecycle and spec merge | Pending |
-| 8 | After [#150](https://github.com/jwh3times/causet/issues/150), the packaged install | Startup through the npm-installed command, including any launcher | Pending |
-| 9 | At [#152](https://github.com/jwh3times/causet/issues/152), the cutover | The full picture with no Node on the path | Pending |
+| 4 | After [#146](https://github.com/jwh3times/causet/issues/146), landing | Compact landing and cherry-pick | **Not measured**; covered by checkpoint 9 |
+| 5 | After [#147](https://github.com/jwh3times/causet/issues/147), forecast and reconcile | Forecasts on both engines, and reconciliation | **Not measured**; covered by checkpoint 9 |
+| 6 | After [#148](https://github.com/jwh3times/causet/issues/148), causal rebase | Rebase planning, forecast and execution | **Not measured**; covered by checkpoint 9 |
+| 7 | After [#149](https://github.com/jwh3times/causet/issues/149), workspaces and specs | Workspace lifecycle and spec merge | **Not measured**; covered by checkpoint 9 |
+| 8 | After [#150](https://github.com/jwh3times/causet/issues/150), the packaged install | Startup through the npm-installed command, including any launcher | **Not measured**; the npm install runs the executable itself (no launcher), so checkpoint 9 startup applies |
+| 9 | At [#152](https://github.com/jwh3times/causet/issues/152), the cutover | The full picture with no Node on the path | **Recorded 2026-10-17** on `lab-linux-a` (harness `ef6551fec450`, source `658c200`, v0.25.1); not comparable with 0–3, which ran on `lab-windows-a` |
 
 ## Procedure
 
@@ -349,6 +349,147 @@ environment is a pull request that:
 ---
 
 ## Checkpoints recorded
+
+### Checkpoint 9: after the cutover, the first Linux checkpoint (2026-10-17)
+
+Measured at the v0.25.1 release commit `658c200`, with the CLI built in release mode at that commit (`native/target/release/cst`, `causet 0.25.1`), in a clean checkout. The harness is `ef6551fec450` (format `perf-checkpoint-v2`), and Part C's script is `70f052ceea27`.
+
+**These figures stand alone, for two reasons:**
+- **There is no JavaScript CLI to compare against.** It was removed in v0.24.0 (#243), so this checkpoint measures the Rust CLI alone, against the plain-Git work each command replaces, under both read engines.
+- **This is a new host.** It is the first checkpoint on `lab-linux-a`, and the procedure compares only like with like, so none of these figures is comparable with checkpoints 0–3, which were all measured on `lab-windows-a`. The next checkpoint on this host is compared with this one.
+
+**Deviations from the procedure, all forced by the host:**
+- Step 1 is written for Windows. This host is Fedora 44 (Linux 7.2.10) on AC power, so there is no power plan or Defender to record.
+- The open applications were an IDE and a local logging service, both idle. Load stayed at 3–4% CPU throughout.
+- The harness runs `cst` directly, so no Node process is on the measured path. Node starts only the harness itself.
+
+**Checkpoints 4–8 were not measured:** the milestones they waited for shipped before any of them was run, and the JavaScript CLI each was to be compared against is gone. This checkpoint covers their commands:
+- landing and cherry-pick (4);
+- both forecast engines and reconcile (5);
+- causal rebase (6);
+- workspace create and list, and spec index (7).
+
+For 8, the packaged install: `npm install --allow-scripts=@holland-vip/causet` puts the executable itself on the path (`cst doctor` reports `launcher: null`, verified on the v0.25.1 install on #274), so its startup is the executable's startup measured here.
+
+
+- **Host:** `lab-linux-a`, AMD Ryzen 7 5800X3D 8-Core Processor, 16 logical CPUs, 31 GiB, Linux 7.2.10-200.fc44.x86_64
+- **Versions:** Node v26.8.1, git version 2.56.0. Source `658c200`, harness `ef6551fec450`
+- **Implementations:** `rust` (causet 0.25.1)
+- **Native engine:** available (`files-sha1-resolution-v1`)
+- **Sampling:** 21 timed samples after 3 warm-ups, interleaved across sides. Whole-process wall time
+- **Load:** start 3% CPU (max 7%) / 16.5 GiB free; after fixtures 3% CPU (max 6%) / 16.5 GiB free; end 4% CPU (max 6%) / 16.5 GiB free. Note: Fedora 44 (Linux 7.2.10), 16 logical CPUs, on AC power; an IDE and a local logging service were open but idle; the first Linux checkpoint
+- **Fixtures:** `template`: deterministic repository: 32 commits on main (52 across all refs, including notes), one compact landing with receipts and carried provenance, a feature branch of 4 vlab commits diverged by 3, a 12-section Markdown spec (52 commits); `real`: --no-local clone of this repository at v0.18.0 with refs/notes/vcs-lab pinned to 4089785 and refs/vcs-lab/retention pinned to 0435137, then moved to the causet names with cst migrate (237 commits); `scale`: synthetic scale fixture, profile reduced-local-v3: 100 commits, 4 workspaces, 60 causal notes, 12 resolutions, 600 files
+- **Equality:** every deterministic read printed identical bytes across samples, engines and implementations
+- **Duration:** 78 s
+
+#### Part A: Startup
+
+| Fixture | Command | Engine | rust median (p90) | Git floor | rust / floor | rust Git processes |
+| --- | --- | --- | ---: | ---: | ---: | ---: |
+| template | `--version` | default | 2.0 (2.1) | 2.0; bare Node 22.3 | 99% | 0 |
+| template | `--help` | default | 1.9 (2.0) | — | — | 0 |
+
+#### Part A: Reads
+
+| Fixture | Command | Engine | rust median (p90) | Git floor | rust / floor | rust Git processes |
+| --- | --- | --- | ---: | ---: | ---: | ---: |
+| real | `receipts --json` | git | 14.1 (14.8) | 2.6 | 534% | 3 |
+| real | `receipts --json` | native | 11.2 (11.5) | 2.7 | 409% | 0 |
+| real | `provenance --all --json` | git | 201.6 (204.0) | 2.8 | 7174% | 102 |
+| real | `provenance --all --json` | native | 201.0 (202.6) | 2.9 | 7054% | 99 |
+| real | `resolve list --json` | git | 4.5 (4.7) | 2.2 | 204% | 2 |
+| real | `resolve list --json` | native | 2.9 (3.0) | 2.2 | 130% | 0 |
+| real | `metadata status --json` | git | 35.4 (36.7) | — | — | 15 |
+| real | `metadata status --json` | native | 25.6 (26.5) | — | — | 3 |
+| real | `metadata validate --json` | git | 35.9 (36.9) | — | — | 15 |
+| real | `metadata validate --json` | native | 25.1 (26.9) | — | — | 3 |
+| real | `audit identity --json` (exits 1) | git | 23.9 (25.1) | — | — | 4 |
+| real | `audit identity --json` (exits 1) | native | 20.4 (21.2) | — | — | 1 |
+| real | `graph` | git | 20.6 (21.9) | 10.7 | 193% | 4 |
+| real | `graph` | native | 17.6 (18.6) | 10.3 | 170% | 1 |
+| scale | `receipts --json` | git | 11.2 (11.9) | 2.4 | 460% | 3 |
+| scale | `receipts --json` | native | 10.4 (11.3) | 2.4 | 431% | 0 |
+| scale | `provenance --all --json` | git | 11.5 (11.8) | 2.4 | 475% | 4 |
+| scale | `provenance --all --json` | native | 10.4 (11.0) | 2.5 | 420% | 1 |
+| scale | `resolve list --json` | git | 14.4 (14.9) | 2.7 | 538% | 7 |
+| scale | `resolve list --json` | native | 11.3 (11.8) | 2.6 | 431% | 0 |
+| scale | `metadata status --json` | git | 41.6 (42.4) | — | — | 19 |
+| scale | `metadata status --json` | native | 39.7 (42.2) | — | — | 3 |
+| scale | `metadata validate --json` | git | 41.8 (42.8) | — | — | 19 |
+| scale | `metadata validate --json` | native | 39.7 (40.9) | — | — | 3 |
+| scale | `audit identity --json` (exits 1) | git | 20.1 (20.8) | — | — | 4 |
+| scale | `audit identity --json` (exits 1) | native | 18.8 (19.8) | — | — | 1 |
+| scale | `graph` | git | 15.1 (15.8) | 9.5 | 159% | 4 |
+| scale | `graph` | native | 14.2 (15.1) | 9.1 | 156% | 1 |
+| real | `capabilities --json` | git | 6.3 (6.5) | — | — | 2 |
+| real | `capabilities --json` | native | 5.7 (5.9) | — | — | 1 |
+| real | `doctor --json` | git | 6.9 (7.0) | — | — | 4 |
+| real | `doctor --json` | native | 5.0 (5.2) | — | — | 1 |
+| scale | `workspace list` | git | 15.1 (15.5) | 2.5 | 593% | 5 |
+| scale | `workspace list` | native | 14.4 (14.8) | 2.6 | 560% | 4 |
+| template | `merge-plan feature --json` | git | 24.2 (24.7) | 3.0 | 802% | 13 |
+| template | `merge-plan feature --json` | native | 20.7 (21.2) | 3.1 | 660% | 8 |
+| template | `rebase-plan main feature --json` | git | 27.7 (28.0) | 3.0 | 911% | 15 |
+| template | `rebase-plan main feature --json` | native | 23.9 (24.6) | 3.0 | 788% | 10 |
+| template | `proof-bundle feature` | git | 56.4 (57.9) | — | — | 33 |
+| template | `proof-bundle feature` | native | 42.3 (43.1) | — | — | 16 |
+
+#### Part A: Writes
+
+| Fixture | Command | Engine | rust median (p90) | Git floor | rust / floor | rust Git processes |
+| --- | --- | --- | ---: | ---: | ---: | ---: |
+| template | `commit` | default | 26.4 (27.1) | 5.4 | 492% | 15 |
+| template | `merge --compact feature` | default | 69.3 (70.5) | 8.4 | 821% | 40 |
+| template | `cherry-pick <feature tip>` | default | 56.8 (57.8) | 5.0 | 1142% | 35 |
+| template | `forecast feature (worktree engine)` | default | 74.2 (75.3) | 3.2 | 2303% | 36 |
+| template | `forecast feature (merge-tree engine)` | default | 38.9 (39.4) | 3.3 | 1197% | 19 |
+| template | `reconcile feature` | default | 217.3 (219.3) | 8.6 | 2527% | 134 |
+| template | `rebase main (from feature)` | default | 254.9 (255.8) | 14.5 | 1756% | 160 |
+| template | `workspace create` | default | 12.3 (12.6) | 8.0 | 154% | 3 |
+| template | `metadata export` | default | 65.0 (66.2) | — | — | 37 |
+| template | `spec index specs/design.md` | default | 4.9 (5.0) | — | — | 2 |
+
+
+#### Part B: Phase benchmark (`npm run test:benchmark -- --host lab-linux-a`)
+
+This host has no identified baseline, so this is the **deterministic-only** check against `hosts.github-ubuntu-latest` (the 2026-10-09 baseline): **no deterministic regression**. Every process count and materialization figure is unchanged, and latency comparison was skipped. Node startup is excluded from both sides:
+
+| Phase | cst | Plain Git | Ratio | Processes, cst / Git |
+| --- | ---: | ---: | ---: | --- |
+| `history` | 2.89 ms | 3.02 ms | 96% | 1 / 1 |
+| `gitWorktrees` | 1.59 ms | 1.97 ms | 81% | 1 / 1 |
+| `workspaceStatus` | 28.27 ms | 12.09 ms | 234% | 4 / 4 |
+| `noteCatalog` | 7.52 ms | 5.01 ms | 150% | 2 / 2 |
+| `resolutionCatalog` | 11.76 ms | 3.14 ms | 375% | 6 / 2 |
+| `metadataStatus` | 34.47 ms | 11.53 ms | 299% | 14 / 6 |
+| `workspaceCreate` | 25.22 ms | 22.22 ms | 114% | 2 / 1 |
+| `workspaceCreateCone` | 14.21 ms | 10.18 ms | 140% | 4 / 3 |
+
+#### Part C: Engine comparison on the real clone (`scripts/measure-real-repository.mjs`)
+
+**The clone:** `v0.18.0` with notes `4089785` and retention `0435137`, moved with `cst migrate`, 237 reachable commits and 388 tracked files. It was prepared exactly as step 5 says and run with the injected `GIT_CONFIG_*` variables removed.
+
+**Result:** the Git and native engines gave **identical CLI results** for every phase, and the repository was unchanged. Since #243, the whole-CLI column runs the Rust CLI. Times are median / p95 in ms (p95 is the maximum of nine samples):
+
+| Phase | Results | Git engine, whole CLI | Native, whole CLI | Native / Git |
+| --- | ---: | ---: | ---: | ---: |
+| `noteCatalog` | 146 | 14.0 / 15.2 | 11.1 / 11.8 | 0.79 |
+| `resolutionCatalog` | 0 | 4.6 / 4.8 | 3.1 / 3.2 | 0.67 |
+| `metadataStatus` | — | 35.4 / 37.1 | 26.1 / 28.7 | 0.74 |
+
+#### Findings
+
+- **Whole commands now take milliseconds on this host:**
+  - startup is 2.0 ms, 99% of `git --version`;
+  - the 40 read measurements run from 2.9 ms (`resolve list` on the real clone, native engine) to 56 ms (`proof-bundle`), apart from `provenance --all` on the real clone;
+  - a compact landing takes 69 ms, a forecast 39 ms (merge-tree engine) or 74 ms (worktree engine), a reconcile 217 ms and a causal rebase 255 ms.
+- **The native engine is never slower,** and it removes most Git processes where its catalog applies:
+  - `metadata status` and `validate` go from 15 to 3 processes on the real clone, and from 19 to 3 on the scale fixture;
+  - `proof-bundle` goes from 33 to 16 processes and from 56.4 to 42.3 ms;
+  - `receipts` and `resolve list` start no Git process at all.
+- **`provenance --all --json` on the real clone is the outlier:** 201 ms under either engine, with 102 or 99 Git processes, about one per commit inspected. The native engine saves only 3 processes because the per-commit work is outside its catalog. On the 100-commit scale fixture the same command takes 10–12 ms with 1–4 processes, so the cost follows the number of commits carrying provenance on the real clone. It is the most process-bound read in the harness. The step 8 rule files an optimization issue only for a regression against a reference or an earlier checkpoint on this host; with neither, it is recorded here as the first candidate.
+- **Part B's in-process ratios** are over 110% for the catalog and status phases (`resolutionCatalog` 375%, `metadataStatus` 299%, `workspaceStatus` 234%). These are reported, not enforced, and they match the extra Git processes those phases launch.
+- **Optimization issues:** none filed. There is no earlier checkpoint on `lab-linux-a` to regress against.
 
 ### Checkpoint 3: the metadata writes native (2026-10-02)
 
