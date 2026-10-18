@@ -1,5 +1,7 @@
 # Complete the v0.21.0 release
 
+**Closed 2026-10-18 as superseded** ([#289](https://github.com/jwh3times/causet/issues/289)): trusted publishing is tracked on [#139](https://github.com/jwh3times/causet/issues/139), and the release workflow runs the install check on a hosted Windows runner. Nothing below is still required.
+
 Procedure for [issue #217](https://github.com/jwh3times/causet/issues/217). The issue is the
 record of ownership, status and completion evidence; this page is the execution instruction.
 

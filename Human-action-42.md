@@ -1,8 +1,10 @@
-# Establish representative host evidence and ratify budgets
+# Establish representative host evidence
 
 Canonical work item: [#42](https://github.com/jwh3times/causet/issues/42).
 
-When required: Before ratifying representative performance budgets. The issue carries current status, decisions, and completion evidence.
+When required: Before claiming representative real-repository or multi-host evidence. The issue carries current status, decisions, and completion evidence.
+
+**Recast 2026-10-18 (#289): evidence only.** Budgets are no longer ratified here. ADR-0043 stops the performance program for Git-backed repositories, and ADR-0044 reports timings without gating them. The evidence informs the native phase ADRs as Gate B design evidence.
 
 Owner role: Qualification-machine owners and repository maintainer.
 
@@ -18,9 +20,9 @@ separately. These observations do not complete broader workload or POSIX evidenc
 2. On each qualification machine, run `npm run test:benchmark -- --host <assigned-label>` first. Investigate deterministic regressions. For an initial identified baseline, deliberately run `npm run benchmark:record -- --host <assigned-label>`, then recheck with `--json`.
 3. Confirm each check selects the intended identified reference and does not skip latency. Review and commit the intended baseline changes with their provenance and reason.
 4. Use the maintained [real-repository measurement procedure](https://github.com/jwh3times/causet/blob/main/docs/testing.md#measuring-a-real-repository). From the source checkout with an optional native build, run `node scripts/measure-real-repository.mjs --repo <clean-disposable-clone> --host <assigned-label> --output <new-file-outside-clone.json>`. First clone with `git clone --no-local <source> <clone>`, then fetch notes and cst refs as that procedure specifies. Expected result: `complete: true`, unchanged repository checks, identical domain/CLI JSON, raw samples and explicit native/fallback counts. The raw-Git resolution floor is acquisition-only; no metadata-validation floor is claimed. Retain original configuration runs even if native falls back.
-5. Review the evidence and explicitly ratify representative budgets or record why none can yet be ratified. The earlier interactive-read 1,000 ms p95 and deliberate-operation 2,000 ms p95 tiers remain proposals, with platform-default mode and whole-command timing. Name the user consequence and amend the limits if appropriate. ADR-0027 accepted only its bounded catalog ratio; it did not ratify the broader schedule. The agent-step sequence is recorded on #19, but its user tolerance remains undecided. Record the decision on #42; it changes no investment gate unless its explicit prerequisites are met.
+5. Review the evidence and record on #42 what it shows and what it cannot show. No budget is ratified (recast 2026-10-18); timings are reported, not gated.
 
-Verification: Identified synthetic baselines qualify those host checks only. Budget ratification additionally requires reviewed representative real-workload/raw-Git evidence; a deterministic-only pass does not qualify latency.
+Verification: Identified synthetic baselines qualify those host checks only. Representative evidence additionally requires reviewed real-workload/raw-Git measurements; a deterministic-only pass does not qualify latency.
 
 Failure handling and cleanup: On a mismatch or noisy run, stop and preserve evidence; arrange a quiet rerun rather than relaxing limits. Keep private workload details and run artifacts in the designated private destinations.
 
