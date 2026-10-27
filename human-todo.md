@@ -45,5 +45,5 @@ repository security advisory**, with access-appropriate private board tracking,
 until public disclosure is authorized. Do not put credentials or private
 repository contents in public issue comments or wiki pages.
 
-See the [agent follow-up policy](https://github.com/jwh3times/causet/blob/main/docs/human-followups.md)
+See the [agent follow-up settings](https://github.com/jwh3times/causet/blob/main/docs/agents/human-follow-up.md)
 and [benchmark host guide](Benchmark-host-baselines).
