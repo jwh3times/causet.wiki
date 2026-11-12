@@ -115,6 +115,30 @@ For `@holland-vip/causet` and **each** `@holland-vip/causet-<platform>`:
 From then on, releases publish only from that CI workflow, with npm provenance, and no token
 exists to leak.
 
+### Step 6 (after npm/cli#9969 is fixed): turn CI publishing back on
+
+Added 2026-11-12 for [#440](https://github.com/jwh3times/causet/issues/440) (ADR-0048). Since
+#440 every landing is a version, and `NPM_PUBLISH` is `false`
+([#442](https://github.com/jwh3times/causet/issues/442)) while npm/cli#9969 refuses this
+repository's trusted publishing. When that issue is fixed:
+
+1. **Decide how promotion moves npm's `latest`.** Trusted publishing covers `npm publish` only, not
+   `npm dist-tag add`, which `promote.yml` runs. Either:
+   - **a token for dist-tags only:** create a granular access token with read and write access to
+     the three `@holland-vip` packages, store it as the secret `NPM_TOKEN` of a new environment
+     `npm-promote` (**Settings → Environments → New environment**), and check on one package that
+     the "disallow tokens" publishing setting still lets a token move a dist-tag
+     (`npm dist-tag add @holland-vip/causet@<a published version> latest` with that token, then put
+     `latest` back). Publishing itself stays token-free; or
+   - **no token:** leave `NPM_TOKEN` unset and move `latest` by hand after each promotion
+     (`npm dist-tag add <package>@<version> latest` for each of the three packages). The promotion
+     run then fails at its npm step after the GitHub release is already the latest, so record
+     which you chose on #139; the agent can make that step skip instead.
+2. **Turn it on:** `gh variable set NPM_PUBLISH --repo jwh3times/causet --body true`.
+3. **Verify:** the next landing's release run publishes every package under `next` with
+   provenance (the run's "Publish to npm with provenance" step, and
+   `npm view @holland-vip/causet dist-tags`).
+
 ## Verification
 
 - **Step 3 passes when** `npm view @holland-vip/causet version` prints `0.19.1` and
