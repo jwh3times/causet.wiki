@@ -115,6 +115,47 @@ For `@holland-vip/causet` and **each** `@holland-vip/causet-<platform>`:
 From then on, releases publish only from that CI workflow, with npm provenance, and no token
 exists to leak.
 
+### Until step 6: publish each stable version by hand
+
+Added 2026-11-13 ([#448](https://github.com/jwh3times/causet/issues/448)). While `NPM_PUBLISH`
+is `false`, npm gets a version only when you publish it. Publish the version `promote.yml` made
+stable, from a checkout of `main` at or after v0.27.2, in PowerShell 7:
+
+1. `npm login`, then `npm whoami`.
+   - **Expected:** your npm username.
+2. Dry run:
+
+   ```powershell
+   pwsh -File scripts/publish-npm.ps1 -Version <x.y.z> -DryRun
+   ```
+
+   - **Expected:** `digest ok` for the three tarballs, `manifest ok`, three `npm publish
+     --dry-run` listings, and `Dry run only: nothing was published.`
+3. Publish:
+
+   ```powershell
+   pwsh -File scripts/publish-npm.ps1 -Version <x.y.z>
+   ```
+
+   Approve npm's prompt in the browser for each package.
+   - **Expected:** `+ @holland-vip/causet-win32-x64@<x.y.z>`, then the Linux package, then
+     `+ @holland-vip/causet@<x.y.z>`.
+4. Wait 15–20 minutes (the registry answers 404 until it serves a new version; never republish),
+   then verify:
+
+   ```powershell
+   npm view @holland-vip/causet dist-tags
+   ```
+
+   - **Expected:** `latest: '<x.y.z>'`.
+5. Record the version on #139.
+
+The script downloads the release's own tarballs from GitHub, refuses any whose SHA-256 is not
+the one `SHA256SUMS` lists, and refuses a main package that does not pin both platform packages
+at the version. **Never run `npm publish` in the checkout:** its `package.json` pins no platform
+package, so the package it publishes installs without `cst`. If a publish fails part way, fix
+the cause and rerun the same command: versions npm already has are skipped.
+
 ### Step 6 (after npm/cli#9969 is fixed): turn CI publishing back on
 
 Added 2026-11-12 for [#440](https://github.com/jwh3times/causet/issues/440) (ADR-0048). Since
