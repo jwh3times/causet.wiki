@@ -1,80 +1,68 @@
-# Let GitHub Actions create release tags
+# Let the release workflow create release tags
 
 Procedure for [issue #441](https://github.com/jwh3times/causet/issues/441), a follow-up of
-[#440](https://github.com/jwh3times/causet/issues/440) (ADR-0048). The issue is the record of
-ownership, status and completion evidence; this page is the execution instruction.
+[#440](https://github.com/jwh3times/causet/issues/440) (PR #443, ADR-0048 item 7). The issue is the
+record of ownership, status and completion evidence; this page is the execution instruction.
 
 **Owner role:** the repository owner (admin of `jwh3times/causet`).
 
 **Why:** every landing on `main` is now a version. `release.yml` pushes the landing's `v*` tag
 with the workflow's own token once the version's set has built and installed. The ruleset
 **release tags are created by maintainers** (id `24768830`) lets only the admin role create a
-`v*` tag, so that push is refused until GitHub Actions is added to its bypass list.
+`v*` tag, so that push is refused.
 
-**When:** before #440 lands.
+**Updated 2026-11-12:** the first version of this page added GitHub Actions to the ruleset's
+bypass list. GitHub refuses that on a repository a personal account owns:
+
+```text
+"Actor GitHub Actions integration must be part of the ruleset source or owner organization"  (HTTP 422)
+```
+
+The owner chose to remove the ruleset instead. It existed because a pushed `v*` tag used to start
+a publish; since #440 a pushed tag starts nothing, and the owner is the only collaborator.
+**release tags are immutable** stays: nobody can move or delete a tag, the workflow's included.
+
+**When:** before #443 lands.
 
 ## Prerequisites
 
-- Admin access to `jwh3times/causet`.
-- `gh` authenticated as that admin (`gh auth status`), for the API route and for verification.
+- Admin access to `jwh3times/causet`, and `gh` authenticated as that admin (`gh auth status`).
 
 ## Steps
 
-Either route works; the API route is exact, the UI route is easier to inspect.
-
-### API route
-
-1. Read the ruleset as it is now:
+1. Confirm the IDs and names:
 
    ```bash
-   gh api repos/jwh3times/causet/rulesets/24768830 --jq '{name, bypass_actors}'
+   gh api repos/jwh3times/causet/rulesets --jq '.[] | "\(.id) \(.name)"'
    ```
 
-   Expected: one bypass actor, `{"actor_id":5,"actor_type":"RepositoryRole","bypass_mode":"always"}`
-   (the admin role).
-2. Add the GitHub Actions integration beside it. `15368` is the GitHub Actions app's ID:
+   Expected, among others: `24768830 release tags are created by maintainers` and
+   `24768829 release tags are immutable`.
+2. Delete the creation rule, and only it:
 
    ```bash
-   gh api -X PUT repos/jwh3times/causet/rulesets/24768830 --input - <<'EOF'
-   {
-     "bypass_actors": [
-       { "actor_id": 5, "actor_type": "RepositoryRole", "bypass_mode": "always" },
-       { "actor_id": 15368, "actor_type": "Integration", "bypass_mode": "always" }
-     ]
-   }
-   EOF
+   gh api -X DELETE repos/jwh3times/causet/rulesets/24768830
    ```
 
-### UI route
-
-The labels below are what the rulesets page showed for other bypass changes; if they differ,
-look for the same choices.
-
-1. Open **Settings → Rules → Rulesets** of `jwh3times/causet`.
-2. Open **release tags are created by maintainers**.
-3. Under **Bypass list**, choose **Add bypass**, and add **GitHub Actions** (listed among the
-   apps). Leave **Repository admin** in the list.
-4. **Save changes**.
-
-Do **not** change **release tags are immutable**: tags stay immovable for everyone, Actions
-included.
+   In the UI instead: **Settings → Rules → Rulesets**, open **release tags are created by
+   maintainers**, and delete it (the delete action sits at the bottom of the ruleset's page or in
+   its **⋯** menu). Do **not** touch **release tags are immutable**.
 
 ## Verify
 
 ```bash
-gh api repos/jwh3times/causet/rulesets/24768830 --jq .bypass_actors
+gh api repos/jwh3times/causet/rulesets --jq '.[].name'
 ```
 
-Expected: two entries, the admin role (`RepositoryRole`, `5`) and GitHub Actions
-(`Integration`, `15368`). Then comment that output on #441.
+Expected: the two `main` rulesets and **release tags are immutable**, and no **release tags are
+created by maintainers**. Comment that output on #441.
 
-After #440 lands, its release run (Actions → **release**, triggered by `ci` on `main`) shows the
+After #443 lands, its release run (Actions → **release**, triggered by `ci` on `main`) shows the
 step **Tag the landing** pushing `v0.26.0`; link that run on #441 too.
 
 ## If it goes wrong
 
-- **`422` from the API, or GitHub Actions is not offered in the UI:** the integration cannot be a
-  bypass actor here. Leave the ruleset as it was and say so on #441; the agent then switches
-  `release.yml` to a GitHub App token, which needs an app of the owner's.
-- **#440 landed first and its release run failed at "Tag the landing":** nothing was published.
+- **The wrong ruleset was deleted:** recreate it from the table in `docs/testing.md`,
+  "Repository rules" (`v*` tags, no deletion and no update, no bypass).
+- **#443 landed first and its release run failed at "Tag the landing":** nothing was published.
   Do the steps above, then re-run that run's failed jobs.
