@@ -14,7 +14,7 @@ and any future proposal to add Linux qualification.
 ## Current release check
 
 Prerequisites: The matching Windows machine, a quiet environment, a clean release
-candidate checkout, Node 20+, Git 2.40+, and the hardware/settings recorded under
+candidate checkout, Node 24+, Git 2.40+, and the hardware/settings recorded under
 `hosts.lab-windows-a`. Do not run competing benchmark or test suites.
 
 1. Review the candidate commit and baseline provenance. Do not borrow the label

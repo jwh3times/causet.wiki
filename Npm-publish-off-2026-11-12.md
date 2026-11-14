@@ -51,8 +51,10 @@ with provenance** skipped and finishes green.
 ## While it is off
 
 - Each landing is a GitHub prerelease only; `promote.yml` makes a version stable on GitHub alone.
-- A version meant for npm is published by hand, as before: the tarballs are attached to its
-  GitHub release (see [the v0.25.1 procedure](Human-action-274), step 1).
+- A version meant for npm is published by hand from the tarballs attached to its GitHub
+  release: since 2026-11-13 (#448) with `scripts/publish-npm.ps1`, by
+  [Human-action-139](Human-action-139#until-step-6-publish-each-stable-version-by-hand),
+  "Until step 6".
 
 ## Turning it back on
 

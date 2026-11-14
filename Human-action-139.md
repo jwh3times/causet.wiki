@@ -31,14 +31,19 @@ organization name simply for the purposes of reserving it for future use."
 - An npm account with two-factor authentication, set to **authorization and writes**
   (avatar → **Account** → **Two-Factor Authentication**).
 - The npm organization `holland-vip`, with your account as owner.
-- Node.js 22.14 or later and npm 11.5.1 or later on the machine you publish from. Check with
-  `node --version` and `npm --version`; upgrade with `npm install -g npm@latest`.
+- Node.js 24 or later (the package's `engines.node` floor since v0.27.0) and npm 11.5.1 or
+  later on the machine you publish from. Check with `node --version` and `npm --version`;
+  upgrade with `npm install -g npm@latest`. Publishing by hand also needs PowerShell 7 and `gh`
+  signed in.
 - For step 3: the `holland-vip-causet-0.19.1.tgz` file the agent prepares from the tagged v0.19.1
   release, and names on #139, with its SHA-256.
 - For step 4: #150 merged, and its release workflow's platform tarballs available as CI
   artifacts.
 
 ## Steps
+
+Steps 3–5 are done (step 5 on 2026-10-13) and stay as the record of the first publishes;
+what remains is "Until step 6" and step 6.
 
 ### Step 1: sign in
 

@@ -161,7 +161,7 @@ with `lab-windows-a` figures.
    git status --porcelain   # must print nothing
    ```
 
-2. Check the toolchain and record the versions: `node --version` (Node 20 or later), `git --version`
+2. Check the toolchain and record the versions: `node --version` (Node 24 or later), `git --version`
    (2.49 or later, so the merge-tree forecast engine is measured), and `rustc --version` (the
    pinned toolchain).
 3. Build the CLI, which carries both read engines:

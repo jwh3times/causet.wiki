@@ -5,6 +5,7 @@ record of ownership, status and completion evidence; this page is the execution 
 
 **Done 2026-10-14.** v0.22.1 is released on GitHub and npm; the evidence is on the issue. The page stays as the
 reference for publishing by hand (step 3) while npm/cli#9969 refuses the tag run's trusted publish.
+Since 2026-11-13 the current hand publish is [Human-action-139](Human-action-139#until-step-6-publish-each-stable-version-by-hand), "Until step 6", with `scripts/publish-npm.ps1`.
 
 **Owner role:** the repository owner (`jwh3times`), who can push a `v*` tag and publish a GitHub
 release, and who owns the npm `holland-vip` organization.

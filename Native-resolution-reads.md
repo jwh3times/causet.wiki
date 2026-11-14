@@ -30,7 +30,7 @@ operations. `nativeReads` metrics count executed operations; a selected
 
 Latency qualification remains Windows-only on `lab-windows-a`; the
 [performance checkpoint](Performance-testing) measures each read under both
-engines. Functional Windows/Ubuntu and Node 20 qualification remains mandatory.
+engines. Functional Windows/Ubuntu and Node 24 floor qualification remains mandatory.
 Evidence belongs on #83 or CI artifacts, not in a second benchmark baseline.
 
 This increment does not open native mutations, a canonical store, or Gate B.
