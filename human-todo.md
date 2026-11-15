@@ -29,6 +29,7 @@ merges. Agent preparation can continue while the human action is pending.
 | [#274](https://github.com/jwh3times/causet/issues/274) | [Complete the v0.25.1 release](Human-action-274) | **Done 2026-10-17**: released at `658c200`; the owner published the npm packages by hand (npm/cli#9969 refused the tag run's publish); [release](https://github.com/jwh3times/causet/releases/tag/v0.25.1). Install by script and by npm reports `causet 0.25.1` |
 | [#168](https://github.com/jwh3times/causet/issues/168) | [Rename the repository and the project board to causet](Human-action-168) | **Done 2026-09-29**: repository is `jwh3times/causet`, project 7 is "causet"; links updated in PR #169 (`de6e11e`) and the wiki |
 | [#337](https://github.com/jwh3times/causet/issues/337) | [Report Git's commit-graph hang upstream](Human-action-337) | No deadline: a Git bug the generated-history corpus found (PR #333); causet already works around it |
+| [#453](https://github.com/jwh3times/causet/issues/453) | [Report Git's %B overread upstream](Report-Git-B-Overread-2026-11-15) | No deadline: a Git bug the native `cst log` differential tests found (PR #452); causet prints nothing there and documents it |
 | [#49](https://github.com/jwh3times/causet/issues/49) | [Published-object retention decision completed](Human-action-49) | **Done**: ADR accepted 2026-09-09; implementation merged in PR #75. [Backfill guide](Causal-object-retention) |
 
 Each procedure identifies the owner role, prerequisites, numbered execution
