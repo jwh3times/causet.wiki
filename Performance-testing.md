@@ -157,7 +157,7 @@ with `lab-windows-a` figures.
 1. Check out the exact commit under test, in a clean tree:
 
    ```bash
-   git switch --detach <commit>
+   cst switch --detach <commit>
    git status --porcelain   # must print nothing
    ```
 

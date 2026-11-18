@@ -13,13 +13,20 @@ increments and subsequent evidence. Continue with actual reviewed work using
 the procedure below. This adoption does not establish the outstanding POSIX or
 sustained-workload evidence by itself.
 
+All source control in this repository goes through `cst`, never bare `git`
+([committing and landing](https://github.com/jwh3times/causet/blob/main/docs/agents/landing.md#all-source-control-goes-through-cst)).
+A command that writes a commit, a branch, a merge or a remote ref runs as
+`cst <command>`, and Git's own form, `cst git <command>`, only where that
+guide says so. Read-only inspection (`git diff`, `git log`, `git status`) runs
+as written.
+
 1. Run `cst fetch origin` and start from the delivered base. It fetches the
    branches and brings origin's records in through a validated import. In a
    clean working checkout, use `cst branch <work-branch> origin/main`. For stacked increments, explicitly
    name the preceding source branch and record the PR dependency. Never assume
    a previously landed source branch has advanced to the new `main`.
 2. Implement and review one coherent increment. Stage the intended files with
-   `git add`, inspect `git diff --cached`, then run
+   `cst add`, inspect `git diff --cached`, then run
    `cst commit -m "<conventional subject>" --generated-by <agent> --json`.
    Use the agent actually producing the work. Do not declare `--reviewed-by`
    before that review has happened. Save the Change-Id, commit, and declared
@@ -34,11 +41,15 @@ sustained-workload evidence by itself.
 
    **The Windows checkout is the exception.** Its `refs/causet/retention`
    diverged from origin's before the rename (#159), and `cst push` would merge
-   origin's into it and publish the diverged history. From there, push with
-   `cst push --no-records -u origin <work-branch>` and then
-   `git push origin refs/notes/causet`, until the owner has looked at
+   origin's into it and publish the diverged history. From there, push the
+   work branch with `cst push --no-records -u origin <work-branch>` and then
+   the notes with `cst git push origin refs/notes/causet`; for `main` (step 6),
+   push the notes first and then `cst push --no-records origin main`. Keep to
+   this until the owner has looked at
    `git log --oneline refs/causet-remote/origin/retention..refs/causet/retention`
-   (after a `cst fetch`) and decided whether that history may go to origin.
+   (after a `cst fetch`) and decided whether that history may go to origin
+   ("Pushing from the Windows checkout" in
+   [committing and landing](https://github.com/jwh3times/causet/blob/main/docs/agents/landing.md#landing)).
    Open a PR with its issue, compatibility impact, and validation. Follow the
    ordinary review and CI policy; high-risk changes need full platform
    qualification on the source candidate. Use `Serves #N` for partial work so
@@ -54,7 +65,10 @@ sustained-workload evidence by itself.
    resulting tree with the reviewed candidate and confirm the two parents.
 6. Run `cst provenance <landing-commit> --json` and `cst metadata validate --json`.
    Confirm carried provenance names the absorbed source commit, expected actor
-   declarations are retained, and validation reports no errors or warnings.
+   declarations are retained, and validation reports no errors or warnings
+   (on the Windows checkout, two `workspace-path-missing` warnings for old
+   `vlab-evidence` paths come from that machine's local registry, not the
+   landing).
    Publish the records and then `main` with `cst push origin main` (the
    Windows checkout uses the step 3 exception).
 7. Verify remote refs and the PR's merged state. Retain public-safe source/landing
@@ -95,8 +109,8 @@ Verification: The adoption decision and observed real workflow outcomes must be 
 
 Failure handling and cleanup: Stop the pilot on unexpected mutation or unsafe
 recovery. If Git reports a merge conflict, no landing receipt has been recorded;
-inspect `git status` and preserve evidence before using ordinary `git merge
---abort` to return to the clean pre-merge state. If a commit exists but metadata
+inspect `git status` and preserve evidence before using Git's own
+`cst git merge --abort` to return to the clean pre-merge state. If a commit exists but metadata
 publication fails, retain that commit and use the documented provenance/retention
 repair procedure instead of rerunning the commit as if it never happened. `cst push`
 retries a moved remote three times; if it still reports `stale-input`, or
