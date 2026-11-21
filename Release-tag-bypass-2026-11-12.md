@@ -4,6 +4,14 @@ Procedure for [issue #441](https://github.com/jwh3times/causet/issues/441), a fo
 [#440](https://github.com/jwh3times/causet/issues/440) (PR #443, ADR-0048 item 7). The issue is the
 record of ownership, status and completion evidence; this page is the execution instruction.
 
+**Superseded 2026-11-20 by
+[ADR-0049](https://github.com/jwh3times/causet/blob/main/docs/adr/0049-stamp-each-landings-changelog-section-and-tag-after-it-lands.md)
+(PR #470):** `release.yml` no longer pushes a tag and has no **Tag the landing** step.
+`version.yml` tags each landing as it lands, with the release GitHub App's token, and
+`release.yml` reads the version from that tag ("Releases" and "Repository rules" in
+[`docs/testing.md`](https://github.com/jwh3times/causet/blob/main/docs/testing.md#releases)). The
+page below is kept as the record of #441; its steps are done and need no repeat.
+
 **Owner role:** the repository owner (admin of `jwh3times/causet`).
 
 **Why:** every landing on `main` is now a version. `release.yml` pushes the landing's `v*` tag

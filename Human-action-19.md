@@ -58,7 +58,13 @@ as written.
    checkout holding `main` (`cst pull --ff-only` if it is behind). Confirm it matches `origin/main`, the source SHA still matches the
    reviewed PR, and the expected merge tree matches the reviewed result. For a
    stack, land in dependency order and retarget the next PR to `main` before its
-   landing. Stop on an unexpected source or target movement.
+   landing. Stop on an unexpected source or target movement. About a minute
+   after each landing, `version.yml` pushes a `chore(release): v<x.y.z> [skip ci]`
+   commit with that landing's changelog section, and the landing's tag
+   (ADR-0049), so `main` moves again: land the next branch only after that run
+   finishes (`gh run list --workflow version.yml`), and when that commit is the
+   only movement, say so when you stop to ask
+   ([committing and landing](https://github.com/jwh3times/causet/blob/main/docs/agents/landing.md#landing)).
 5. Run `cst merge <work-branch> --compact -m "<landing subject>" --json` in that
    clean `main` checkout. Keep the source parent; do not use `--hard-squash` in
    this pilot. Measure the whole invocation and retain the receipt. Compare the
@@ -71,7 +77,8 @@ as written.
    landing).
    Publish the records and then `main` with `cst push origin main` (the
    Windows checkout uses the step 3 exception).
-7. Verify remote refs and the PR's merged state. Retain public-safe source/landing
+7. Verify remote refs, the landing's `v<x.y.z>` tag once `version.yml` has
+   stamped it, and the PR's merged state. Retain public-safe source/landing
    IDs, Change-Ids, receipt IDs, carried-provenance evidence, tree equality,
    metadata validation counts, CI links, and whole-invocation measurements on
    #19. State host/load conditions and distinguish unexercised forecast,
