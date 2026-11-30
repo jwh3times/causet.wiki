@@ -178,8 +178,9 @@ repository's trusted publishing. When that issue is fixed:
      `latest` back). Publishing itself stays token-free; or
    - **no token:** leave `NPM_TOKEN` unset and move `latest` by hand after each promotion
      (`npm dist-tag add <package>@<version> latest` for each of the three packages). The promotion
-     run then fails at its npm step after the GitHub release is already the latest, so record
-     which you chose on #139; the agent can make that step skip instead.
+     run then fails at its npm step, which runs before the step that makes the GitHub release the
+     latest, so the version is not made stable at all. Record which you chose on #139; the agent
+     can make that step skip instead.
 2. **Turn it on:** `gh variable set NPM_PUBLISH --repo jwh3times/causet --body true`.
 3. **Verify:** the next landing's release run publishes every package under `next` with
    provenance (the run's "Publish to npm with provenance" step, and
