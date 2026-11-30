@@ -42,9 +42,12 @@ as written.
    **The Windows checkout is the exception.** Its `refs/causet/retention`
    diverged from origin's before the rename (#159), and `cst push` would merge
    origin's into it and publish the diverged history. From there, push the
-   work branch with `cst push --no-records -u origin <work-branch>` and then
-   the notes with `cst git push origin refs/notes/causet`; for `main` (step 6),
-   push the notes first and then `cst push --no-records origin main`. Keep to
+   notes first with `cst git push origin refs/notes/causet`, and then the work
+   branch with `cst push --no-records -u origin <work-branch>`; for `main`
+   (step 6), the same order: the notes, then
+   `cst push --no-records origin main`. Notes first matches `cst push`'s own
+   order, so the notes reach origin no later than the commits they
+   describe. Keep to
    this until the owner has looked at
    `git log --oneline refs/causet-remote/origin/retention..refs/causet/retention`
    (after a `cst fetch`) and decided whether that history may go to origin
